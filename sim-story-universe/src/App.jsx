@@ -291,6 +291,11 @@ try {
 
   const saveRecord = useCallback(async (table, input, { quiet = false } = {}) => {
     const record = { ...input, id: input.id || uid(), created_at: input.created_at || now(), updated_at: now() };
+    // Browser-only draft metadata must never be sent to the moments table.
+    if (table === 'moments') {
+      delete record.isNew;
+      delete record.draft_saved_at;
+    }
     if (supabase) {
       const { data: saved, error } = await supabase.from(table).upsert(record).select().single();
       if (error) throw error;
@@ -1002,7 +1007,7 @@ function MomentsPage({moments,characters,stories,onCreate,onEdit,onOpen,onDelete
 function MomentModal({record,characters,stories,onClose,onSave,uploadImage,notify}) {
  const draftKey=`ssu-moment-draft-${record?.id||'new'}`,[form,setForm]=useState(()=>({...blankMoment(),...(record||{}),character_ids:safeArray(record?.character_ids),tags:safeArray(record?.tags),images:safeArray(record?.images)})),[busyImage,setBusyImage]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState(''),[draftStatus,setDraftStatus]=useState('Черновик будет сохраняться автоматически');
  const set=(k,v)=>setForm(p=>({...p,[k]:v}));
- useEffect(()=>{try{const raw=localStorage.getItem(draftKey);if(!raw)return;const d=JSON.parse(raw);if(d&&(!record||d.id===record.id||d.isNew))setForm(p=>({...p,...d,character_ids:safeArray(d.character_ids),tags:safeArray(d.tags),images:safeArray(d.images)}))}catch{}},[]);
+ useEffect(()=>{try{const raw=localStorage.getItem(draftKey);if(!raw)return;const d=JSON.parse(raw);if(d&&(!record||d.id===record.id||d.isNew)){const {isNew,draft_saved_at,...draft}=d;setForm(p=>({...p,...draft,character_ids:safeArray(draft.character_ids),tags:safeArray(draft.tags),images:safeArray(draft.images)}))}}catch{}},[]);
  useEffect(()=>{const timer=window.setTimeout(()=>{try{localStorage.setItem(draftKey,JSON.stringify({...form,isNew:!record,draft_saved_at:now()}));setDraftStatus('Черновик сохранён автоматически')}catch{setDraftStatus('Не удалось сохранить черновик в браузере')}},650);return()=>window.clearTimeout(timer)},[form,draftKey]);
  const addImages=async files=>{const selected=Array.from(files||[]);if(!selected.length)return;setBusyImage(true);setError('');try{const additions=[];for(const file of selected){const url=await uploadImage(file,`moments/${record?.id||'new'}`);additions.push({id:uid(),url,caption:'',created_at:now()})}setForm(p=>({...p,images:[...safeArray(p.images),...additions],cover_url:p.cover_url||additions[0]?.url||''}));notify(`Добавлено фото: ${additions.length} ✨`)}catch(e){setError(e.message||'Не удалось добавить фото.')}finally{setBusyImage(false)}};
  const updateImage=(id,k,v)=>setForm(p=>({...p,images:safeArray(p.images).map(photo=>photo.id===id?{...photo,[k]:v}:photo)})),removeImage=id=>setForm(p=>{const images=safeArray(p.images).filter(photo=>photo.id!==id);return {...p,images,cover_url:images.some(photo=>photo.url===p.cover_url)?p.cover_url:(images[0]?.url||'')}});
