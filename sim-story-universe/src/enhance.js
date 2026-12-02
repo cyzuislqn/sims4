@@ -3,9 +3,8 @@
 
 const REVEAL_SELECTOR = [
   '.character-card', '.story-card', '.moment-card', '.stat-card', '.relationship-card',
-  '.idea-card', '.favorite-card', '.recent-story', '.quote-card', '.search-result-card',
+  '.idea-card', '.favorite-card', '.recent-story', '.search-result-card',
   '.dynasty-chapter', '.detail-section', '.backup-option', '.result-group', '.tag-cloud-section',
-  '.home-bottom-line', '.inspiration-strip',
 ].join(',');
 
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

@@ -3,7 +3,7 @@ import {
   BookOpen, Camera, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Cloud,
   Download, Pencil, Feather, FileDown, FileUp, Filter, Heart, Home, ImagePlus,
   KeyRound, Link2, LogIn, LogOut, Menu, Move, Network, Plus, Clock, Quote, Search,
-  Settings2, ShieldCheck, Star, Trash2, Upload, UserRound, Users, WandSparkles, X,
+  Settings2, ShieldCheck, Star, Trash2, Upload, UserRound, Users, X,
   ZoomIn, ZoomOut, Cat, Flower2, ArrowUpRight, Lightbulb, BookHeart, Save, Grip, LocateFixed,
   RefreshCw, LockKeyhole, CheckCircle2, Eye, EyeOff, ListFilter, HeartHandshake,
   CalendarDays, Sparkles,
@@ -21,17 +21,6 @@ const NAV = [
   { id: 'relationships', label: 'Отношения', icon: HeartHandshake },
   { id: 'ideas', label: 'Идеи', icon: Lightbulb },
   { id: 'search', label: 'Поиск и теги', icon: Search },
-];
-const QUOTES = [
-  'Каждая семья — это отдельная вселенная. Даже если у кого-то опять сгорела кухня.',
-  'У хорошей истории всегда есть второй план, тайна и хотя бы одна неловкая семейная встреча.',
-  'Пусть каждый сим найдёт своё место — даже если это диван бывшего.',
-  'Жизнь сима коротка, а семейные секреты — на несколько поколений вперёд.',
-  'Дом — это не стены. Это те, кого ты снова и снова выбираешь своей семьёй.',
-  'Иногда сюжет пишет себя сам. Особенно после случайного клика не туда.',
-  'В каждом поколении есть мечта, которую кто-то обязательно попытается исполнить.',
-  'Сначала сим говорит «просто друзья», а потом ты уже строишь свадебную арку.',
-  'Самые важные истории часто начинаются с маленького «а что, если…».',
 ];
 const RELATION_TYPES = ['мама', 'папа', 'бабушка', 'дедушка', 'тётя', 'дядя', 'племянник/племянница', 'брат/сестра', 'двоюродный брат/сестра', 'ребёнок', 'внук/внучка', 'жена', 'муж', 'партнёр', 'бывший', 'тайная связь', 'друг', 'лучшая подруга/лучший друг', 'одноклассник', 'одногруппник', 'коллега', 'начальник', 'подчинённый', 'учитель', 'ученик', 'наставник', 'сосед', 'знакомый', 'соперник', 'враг', 'родственник'];
 const RELATIONSHIP_SCALES = [
@@ -212,7 +201,6 @@ try {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [modal, setModal] = useState(null);
   const [editing, setEditing] = useState(null);
-  const [quote, setQuote] = useState(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
   const [storyOpen, setStoryOpen] = useState(null);
   const [momentOpen, setMomentOpen] = useState(null);
   const [viewCharacter, setViewCharacter] = useState(null);
@@ -595,7 +583,7 @@ setData(prev => ({
     <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
       <div className="brand-lockup" onClick={() => changeSection('home')} role="button" tabIndex={0}>
         <div className="brand-mark"><Sparkles size={22} /><span>♡</span></div>
-        <div className="brand-name">sim story <strong>universe</strong><small>YOUR STORIES, YOUR WINTER MAGIC</small></div>
+        <div className="brand-name">sim story <strong>universe</strong></div>
         <IconButton title="Закрыть меню" className="sidebar-close" onClick={() => setMobileMenu(false)}><X size={18} /></IconButton>
       </div>
       <div className="sidebar-season"><div className="season-label"><span className="season-dot" /> ТВОЯ ВСЕЛЕННАЯ</div><p>Сезон <b>01</b> · Поколение {canEdit && currentChapter ? <input className="season-generation-input" aria-label="Номер поколения" type="number" min="1" defaultValue={currentChapter.generation || 1} key={`${currentChapter.id}-${currentChapter.generation}`} onClick={e => e.stopPropagation()} onBlur={async e => { const generation = Math.max(1, Number(e.target.value) || 1); if (generation !== Number(currentChapter.generation || 1)) { try { await saveRecord('chapters', { ...currentChapter, generation }); } catch (error) { notify(error.message || 'Не удалось сохранить поколение', 'error'); } } }} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} /> : <b>{String(currentChapter?.generation || 1).padStart(2, '0')}</b>}</p><div className="season-progress"><span /></div>{(() => { const latestPublished = stories.filter(story => story.published).slice().sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0]; return latestPublished ? <button className="sidebar-latest-story" onClick={() => setStoryOpen(latestPublished)} title={`Открыть последнюю опубликованную историю: ${latestPublished.title}`}><BookOpen size={13}/><span>Последняя история</span><b>{latestPublished.title}</b><ArrowUpRight size={13}/></button> : <small>{currentChapter?.title || 'История только начинается'}</small>; })()}</div>
@@ -604,7 +592,6 @@ setData(prev => ({
         {NAV.map(item => <button key={item.id} className={`nav-item ${activeSection === item.id ? 'active' : ''}`} onClick={() => changeSection(item.id)}><item.icon size={18} strokeWidth={1.8} /><span>{item.label}</span>{item.id === 'characters' && <small>{characters.length || '—'}</small>}</button>)}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-mini-quote"><Quote size={15} /><p>У каждого сердца — своя история. У каждой истории — свой дом.</p><span>✧ note to self</span></div>
         <div className="sidebar-user"><div className="user-avatar"><Cat size={20} /></div><div><strong>{user ? (user.email?.split('@')[0] || 'Хранительница') : 'Хранительница историй'}</strong><small>{canEdit ? 'Доступ к редактору' : 'Гостевой просмотр'}</small></div><button title="Войти" className="tiny-login" onClick={() => user ? signOut() : setModal({ type: 'login' })}>{user ? <LogOut size={16} /> : <KeyRound size={16} />}</button></div>
       </div>
     </aside>
@@ -618,7 +605,7 @@ setData(prev => ({
       {isSupabaseConfigured && !user && <div className="readonly-banner"><ShieldCheck size={16} /><span>Ты смотришь публичный архив. Для создания и редактирования записей войди в свой аккаунт.</span><button onClick={() => setModal({ type: 'login' })}>Войти <ArrowUpRight size={14} /></button></div>}
       {supabaseError && <div className="error-banner"><CircleHelp size={16} /><span>Не удалось прочитать таблицы: {supabaseError}. Проверь, что SQL из папки <code>supabase</code> выполнен в проекте.</span><button onClick={loadAll}><RefreshCw size={14} /> Повторить</button></div>}
       {!hasLoaded ? <div className="loading-state"><div className="loader-heart">♡</div><p>Открываем архив твоей вселенной…</p></div> : <>
-        {activeSection === 'home' && <HomePage data={data} characters={characters} stories={stories} ideas={ideas} quote={quote} setQuote={() => setQuote(QUOTES[Math.floor(Math.random() * QUOTES.length)])} setSection={changeSection} openStory={setStoryOpen} openCharacter={setViewCharacter} createCharacter={() => startCreate('character')} createStory={() => startCreate('story')} />}
+        {activeSection === 'home' && <HomePage data={data} characters={characters} stories={stories} ideas={ideas} setSection={changeSection} openStory={setStoryOpen} openCharacter={setViewCharacter} createCharacter={() => startCreate('character')} createStory={() => startCreate('story')} />}
         {activeSection === 'characters' && <CharactersPage characters={characters} relationships={relationships} onCreate={() => startCreate('character')} onEdit={c => startEdit('character', c)} onOpen={setViewCharacter} onDelete={c => requireEdit(() => setModal({ type: 'confirmDelete', table: 'characters', record: c, title: c.name }))} canEdit={canEdit} />}
         {activeSection === 'moments' && <MomentsPage moments={moments} characters={characters} stories={stories} onCreate={() => startCreate('moment')} onEdit={m => startEdit('moment', m)} onOpen={setMomentOpen} onDelete={m => requireEdit(() => setModal({ type: 'confirmDelete', table: 'moments', record: m, title: m.title }))} canEdit={canEdit} />}
         {activeSection === 'stories' && <StoriesPage stories={stories} chapters={chapters} onCreate={() => startCreate('story')} onCreateChapter={() => startCreate('chapter')} onEditChapter={chapter => startEdit('chapter', chapter)} onSetCurrentChapter={setCurrentChapter} onEdit={s => startEdit('story', s)} onOpen={setStoryOpen} onDelete={s => requireEdit(() => setModal({ type: 'confirmDelete', table: 'stories', record: s, title: s.title }))} onDeleteChapter={chapter => requireEdit(() => setModal({ type: 'confirmDelete', table: 'chapters', record: chapter, title: chapter.title }))} canEdit={canEdit} />}
@@ -627,7 +614,7 @@ setData(prev => ({
         {activeSection === 'ideas' && <IdeasPage ideas={ideas} onCreate={() => startCreate('idea')} onEdit={i => startEdit('idea', i)} onDelete={i => requireEdit(() => setModal({ type: 'confirmDelete', table: 'ideas', record: i, title: i.title }))} canEdit={canEdit} />}
         {activeSection === 'search' && <SearchPage query={globalSearch} setQuery={setGlobalSearch} tags={allTags} selectedTag={selectedTag} setSelectedTag={setSelectedTag} results={filteredSearch} onOpenCharacter={setViewCharacter} onOpenStory={setStoryOpen} onOpenRelationship={r => startEdit('relationship', r)} characters={characters} onCreateCharacter={() => startCreate('character')} />}
       </>}
-      <footer className="site-footer"><span>❄ made with love, snow & a little magic</span><span>SIM STORY UNIVERSE <b>·</b> 2026</span><button onClick={() => setModal({ type: 'backup' })}><Settings2 size={14} /> Данные и копии</button></footer>
+      <footer className="site-footer"><span>SIM STORY UNIVERSE <b>·</b> 2026</span><button onClick={() => setModal({ type: 'backup' })}><Settings2 size={14} /> Данные и копии</button></footer>
     </main>
 
     {modal?.type === 'character' && <CharacterModal record={editing} onClose={() => { setModal(null); setEditing(null); }} onSave={saveCharacter} characters={characters} stories={stories} uploadImage={uploadImage} deleteStoredImage={deleteStoredImage} onDelete={() => setModal({ type: 'confirmDelete', table: 'characters', record: editing, title: editing?.name })} notify={notify} />}
@@ -652,17 +639,15 @@ function PageHeader({ kicker, title, description, action, actionLabel, actionIco
 }
 function SectionTitle({ children, aside }) { return <div className="section-title"><h2>{children}</h2>{aside}</div>; }
 
-function HomePage({ data, characters, stories, ideas, quote, setQuote, setSection, openStory, openCharacter, createCharacter, createStory }) {
+function HomePage({ data, characters, stories, ideas, setSection, openStory, openCharacter, createCharacter, createStory }) {
   const storyCover = story => story.cover_url || safeArray(story.blocks).find(block => block.type === 'image' && block.url)?.url || '';
   const favorites = characters.filter(c => c.is_favorite).slice(0, 3);
   const recentStories = [...stories].sort((a,b) => new Date(b.created_at || 0)-new Date(a.created_at || 0)).slice(0, 3);
-  const latestIdeas = [...ideas].sort((a,b) => new Date(b.created_at || 0)-new Date(a.created_at || 0)).slice(0, 2);
   return <div className="page-content home-page">
     <section className="hero-card">
       <div className="hero-background-shapes"><span className="hero-orb orb-one"/><span className="hero-orb orb-two"/><span className="hero-line line-one"/><span className="hero-line line-two"/></div>
-      <div className="hero-copy"><div className="hero-overline"><span>✦</span> A LITTLE WINTER STORYBOOK <span>✦</span></div><h1>Каждая жизнь —<br /><em>целая вселенная.</em></h1><p>Собирай судьбы, береги воспоминания и пиши историю, которая будет жить поколениями.</p><div className="hero-buttons"><Button icon={BookOpen} onClick={() => setSection('stories')}>Читать истории</Button><Button variant="white" icon={Plus} onClick={createCharacter}>Создать персонажа</Button></div><div className="hero-footnote"><span>✿</span> маленькие решения — большие сюжеты</div></div>
-      <div className="hero-art" aria-hidden="true"><div className="hero-window"><div className="window-sky"><span className="sun-dot"/><span className="cloudlet cloudlet-a"/><span className="cloudlet cloudlet-b"/><div className="window-hill hill-back"/><div className="window-hill hill-front"/></div><div className="window-cross-v"/><div className="window-cross-h"/><div className="flower-pot"><span>✿</span><div /></div></div><div className="floating-note note-one"><Heart size={16} fill="currentColor"/><span>your story<br />matters</span></div><div className="floating-note note-two"><Sparkles size={16}/><span>memories<br />live here</span></div><div className="hero-cat">ฅ^•ﻌ•^ฅ</div></div>
-      <div className="hero-side-stamp"><span>SSU</span><small>EST. WITH LOVE</small></div>
+      <div className="hero-copy"><h1>Каждая жизнь —<br /><em>целая вселенная.</em></h1><p>Собирай судьбы, береги воспоминания и пиши историю, которая будет жить поколениями.</p><div className="hero-buttons"><Button icon={BookOpen} onClick={() => setSection('stories')}>Читать истории</Button><Button variant="white" icon={Plus} onClick={createCharacter}>Создать персонажа</Button></div></div>
+      <div className="hero-art" aria-hidden="true"><div className="hero-window"><div className="window-sky"><span className="sun-dot"/><span className="cloudlet cloudlet-a"/><span className="cloudlet cloudlet-b"/><div className="window-hill hill-back"/><div className="window-hill hill-front"/></div><div className="window-cross-v"/><div className="window-cross-h"/><div className="flower-pot"><span>✿</span><div /></div></div><div className="hero-cat">ฅ^•ﻌ•^ฅ</div></div>
     </section>
     <div className="stats-row">
       <div className="stat-card"><span className="stat-icon stat-pink"><Users size={19}/></span><div><strong>{characters.length.toString().padStart(2,'0')}</strong><small>персонажа</small></div><span className="stat-spark">✧</span></div>
@@ -676,11 +661,8 @@ function HomePage({ data, characters, stories, ideas, quote, setQuote, setSectio
       </section>
       <section className="home-section favorites-section"><SectionTitle aside={<button className="text-link" onClick={() => setSection('characters')}>Весь архив <ArrowUpRight size={14}/></button>}>Избранные симы <span className="title-flower">♡</span></SectionTitle>
         {favorites.length ? <div className="favorites-grid">{favorites.map(c => <button className="favorite-card" key={c.id} onClick={() => openCharacter(c)}><div className="favorite-avatar-wrap"><Avatar character={c} size="lg"/><span className="favorite-star"><Star size={12} fill="currentColor"/></span></div><strong>{c.name}</strong><small>{c.career || 'История продолжается'}</small><span className="favorite-caption">открыть досье <ArrowUpRight size={12}/></span></button>)}</div> : <div className="mini-empty"><div className="mini-empty-icon"><Star size={20}/></div><b>Кто станет любимчиком?</b><p>Отметь сердечком важных персонажей — они появятся здесь.</p><Button variant="soft" icon={Plus} onClick={() => setSection('characters')}>Выбрать сима</Button></div>}
-        <div className="quote-card"><div className="quote-card-top"><Quote size={17}/><span>МЫСЛЬ ДНЯ</span><button onClick={setQuote} title="Другая цитата"><RefreshCw size={14}/></button></div><blockquote>«{quote}»</blockquote><div className="quote-card-bottom"><span>♡</span><span>random little wisdom</span><span>✦ ✦ ✦</span></div></div>
       </section>
     </div>
-    <section className="inspiration-strip"><div className="inspiration-icon"><WandSparkles size={23}/></div><div><span className="eyebrow">A LITTLE SPARK OF WINTER MAGIC</span><h3>У истории нет дедлайна — только следующий поворот.</h3><p>Запиши идею, пока она не убежала. Даже самая странная мысль может стать любимой сценой.</p></div><Button variant="soft" icon={Plus} onClick={() => setSection('ideas')}>В блокнот</Button><span className="strip-doodle">✧ ❄ ✧</span></section>
-    <div className="home-bottom-line"><span>✦</span> создано для историй, к которым хочется возвращаться <span>✦</span></div>
   </div>;
 }
 

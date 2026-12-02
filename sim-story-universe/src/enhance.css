@@ -143,10 +143,8 @@ html { scroll-padding-top: 20px; }
 .cloudlet-b { animation: drift-x 18s ease-in-out -6s infinite reverse; }
 .hero-cat { animation: cat-bob 3.8s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes cat-bob { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -6px; rotate: 4deg; } }
-.floating-note.note-one { animation: float-soft 6s ease-in-out infinite; }
-.floating-note.note-two { animation: float-soft 7.5s ease-in-out -2.5s infinite; }
 .hero-window, .hero-art { animation: float-soft 9s ease-in-out infinite; }
-.doodle-stars, .sun-dot, .stat-spark, .strip-doodle { animation: twinkle 3.2s ease-in-out infinite; }
+.doodle-stars, .sun-dot, .stat-spark { animation: twinkle 3.2s ease-in-out infinite; }
 .doodle-moon { animation: float-soft 8s ease-in-out infinite; }
 .doodle-flower, .thumb-flower, .portrait-flowers, .reader-cover-flower { animation: sway 5s ease-in-out infinite; transform-origin: 50% 90%; }
 
@@ -165,8 +163,7 @@ html { scroll-padding-top: 20px; }
 .icon-button:active { transform: scale(.92); }
 
 /* ---------- Карточки: подъём, блик, цвет поколения ---------- */
-.character-card, .story-card, .moment-card, .stat-card, .relationship-card,
-.idea-card, .favorite-card, .recent-story, .quote-card, .search-result-card {
+.character-card, .story-card, .moment-card, .stat-card, .relationship-card, .idea-card, .favorite-card, .recent-story, .search-result-card {
   transition: transform .45s var(--ease-soft), box-shadow .45s var(--ease-soft), border-color .3s ease;
 }
 .character-card:hover, .story-card:hover, .moment-card:hover, .relationship-card:hover,
@@ -217,12 +214,6 @@ html { scroll-padding-top: 20px; }
 .stat-card:hover .stat-icon { transform: rotate(-10deg) scale(1.15); }
 
 /* Цитата дня */
-.quote-card { position: relative; overflow: hidden; }
-.quote-card::before {
-  content: '“'; position: absolute; top: -30px; right: 14px;
-  font-family: var(--serif); font-size: 150px; line-height: 1; color: rgba(213, 142, 170, .13);
-  animation: float-soft 8s ease-in-out infinite; pointer-events: none;
-}
 
 /* ---------- Теги ---------- */
 .tag-pill, .tag-cloud-chip, .filter-chip, .generation-tab, .character-role-tab {
@@ -244,7 +235,7 @@ html { scroll-padding-top: 20px; }
 .idea-card { transform-origin: 50% 0; }
 .idea-card:nth-child(odd):hover  { transform: translateY(-7px) rotate(-.7deg); }
 .idea-card:nth-child(even):hover { transform: translateY(-7px) rotate(.7deg); }
-.idea-decoration, .mantra-cat, .inspiration-icon { animation: cat-bob 4.6s ease-in-out infinite; }
+.idea-decoration, .mantra-cat { animation: cat-bob 4.6s ease-in-out infinite; }
 
 /* ---------- Отношения ---------- */
 .relation-connector.dashed { border-top-style: solid; border-image: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px) 1; animation: dash-march 1.2s linear infinite; }
@@ -378,12 +369,7 @@ html[data-theme="night"] .page-header h1 {
 html[data-theme="night"] .page-header p, html[data-theme="night"] .muted-copy { color: #bba5b1; }
 html[data-theme="night"] .hero-card { background: linear-gradient(115deg, #4a3044 0%, #432c3f 45%, #3a2638 100%) !important; border-color: #5c4352 !important; box-shadow: 0 13px 40px rgba(0, 0, 0, .45); }
 html[data-theme="night"] .hero-card h1, html[data-theme="night"] .hero-card h2, html[data-theme="night"] .hero-card p { color: #f6dce7; }
-html[data-theme="night"] .character-card, html[data-theme="night"] .story-card, html[data-theme="night"] .moment-card,
-html[data-theme="night"] .stat-card, html[data-theme="night"] .relationship-card, html[data-theme="night"] .idea-card,
-html[data-theme="night"] .favorite-card, html[data-theme="night"] .recent-story, html[data-theme="night"] .quote-card,
-html[data-theme="night"] .search-result-card, html[data-theme="night"] .sidebar-season, html[data-theme="night"] .floating-note,
-html[data-theme="night"] .backup-option, html[data-theme="night"] .detail-secret-card, html[data-theme="night"] .detail-section,
-html[data-theme="night"] .character-moment-row, html[data-theme="night"] .detail-relation-row, html[data-theme="night"] .result-group {
+html[data-theme="night"] .character-card, html[data-theme="night"] .story-card, html[data-theme="night"] .moment-card, html[data-theme="night"] .stat-card, html[data-theme="night"] .relationship-card, html[data-theme="night"] .idea-card, html[data-theme="night"] .favorite-card, html[data-theme="night"] .recent-story, html[data-theme="night"] .search-result-card, html[data-theme="night"] .sidebar-season, html[data-theme="night"] .backup-option, html[data-theme="night"] .detail-secret-card, html[data-theme="night"] .detail-section, html[data-theme="night"] .character-moment-row, html[data-theme="night"] .detail-relation-row, html[data-theme="night"] .result-group {
   background: #2e202b !important; border-color: #4a3743 !important; color: #f1e3ea;
 }
 html[data-theme="night"] .character-card h3, html[data-theme="night"] .story-card h3, html[data-theme="night"] .moment-card h3,

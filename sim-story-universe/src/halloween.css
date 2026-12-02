@@ -78,7 +78,6 @@ html .sidebar, html[data-theme="night"] .sidebar {
 }
 html .brand-name, html[data-theme="night"] .brand-name { color: #ffe9cd !important; }
 html .brand-name strong { color: #ffe9cd !important; }
-html .brand-name small { color: #d29b7e !important; }
 html .brand-mark {
   background: linear-gradient(140deg,#f2a85e,#a64c47) !important;
   color: #28172a;
@@ -114,24 +113,10 @@ html .nav-item.active svg { color: #ffc077 !important; }
 html .nav-item small, html[data-theme="night"] .nav-item small {
   background: #483449 !important; color: #ffd49a !important;
 }
-html .sidebar-mini-quote {
-  background: #2d2136 !important; border-color: #62435c !important; color: #d9b9d5;
-}
-html .sidebar-mini-quote p { color: #e5cfda !important; }
-html .sidebar-mini-quote span { color: #b99db3 !important; }
 html .sidebar-user { border-color: #594153; }
 html .sidebar-user strong { color: #f5dfd7 !important; }
 html .sidebar-user small { color: #bfa8bd !important; }
 html .user-avatar { background: #5d3c54; color: #f6c27f; }
-html .sidebar::after {
-  content: '✦  ALL HALLOWS EVE  ✦';
-  color: #f2b674;
-  background: #3d2b3e;
-  border: 1px solid #765268;
-  letter-spacing: 1.7px;
-  font-size: 9px;
-  text-transform: uppercase;
-}
 
 /* Top bar + chapter titles on the midnight stage. */
 html .topbar, html[data-theme="night"] .topbar {
@@ -214,26 +199,9 @@ html .hero-card::before {
   opacity: .6;
   pointer-events: none;
 }
-html .hero-card::after {
-  content: '☾  THE HAUNTED ARCHIVE  ✦';
-  position: absolute;
-  right: 21px;
-  bottom: 19px;
-  border: 1px solid #a37063;
-  color: #ffd3a2;
-  border-radius: 99px;
-  background: rgba(28,19,37,.6);
-  padding: 8px 12px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  pointer-events: none;
-}
-html .hero-overline, html .hero-overline span { color: #f7bc83 !important; }
 html .hero-copy h1, html[data-theme="night"] .hero-card h1 { color: #ffecd3 !important; }
 html .hero-copy h1 em { color: #f3ad6c !important; }
 html .hero-copy > p, html[data-theme="night"] .hero-card p { color: #e2c8d9 !important; }
-html .hero-footnote, html .hero-footnote span { color: #eabc9a !important; }
 html .hero-window {
   border-color: #8c6078 !important;
   background: #231d37;
@@ -250,20 +218,14 @@ html .hill-back { background: #4c3b58 !important; }
 html .hill-front { background: #262941 !important; }
 html .window-cross-h, html .window-cross-v { background: #91677e !important; }
 html .flower-pot { color: #ef965f; }
-html .floating-note, html[data-theme="night"] .floating-note {
-  background: rgba(52,34,58,.92) !important;
-  color: #f9d2b3 !important;
-  border-color: #916273 !important;
-}
 html .hero-cat { color: #efb16c; }
-html .hero-side-stamp { color: #f7cfaa; border-color: #b9807d; }
 html .decor-heart { color: #efaa6c !important; }
 html .decor-star { color: #d1a5db !important; }
 
 /* Surface system: midnight plum panels instead of pale pink cards. */
 html :is(
   .stat-card,.story-card,.character-card,.moment-card,.idea-card,
-  .favorite-card,.recent-story,.quote-card,.relationship-card,
+  .favorite-card,.recent-story,.relationship-card,
   .search-result-card,.result-group,.detail-section,.detail-secret-card,
   .detail-relation-row,.character-moment-row,.backup-option,
   .story-intro-note,.moments-intro,.search-hero,
@@ -271,7 +233,7 @@ html :is(
 ),
 html[data-theme="night"] :is(
   .stat-card,.story-card,.character-card,.moment-card,.idea-card,
-  .favorite-card,.recent-story,.quote-card,.relationship-card,
+  .favorite-card,.recent-story,.relationship-card,
   .search-result-card,.result-group,.detail-section,.detail-secret-card,
   .detail-relation-row,.character-moment-row,.backup-option
 ) {
@@ -281,27 +243,27 @@ html[data-theme="night"] :is(
   box-shadow: 0 8px 26px rgba(6,4,12,.21);
 }
 html :is(.stat-card,.story-card,.character-card,.moment-card,.idea-card,
-  .favorite-card,.recent-story,.quote-card,.relationship-card,
+  .favorite-card,.recent-story,.relationship-card,
   .search-result-card,.detail-section,.character-moment-row):hover {
   border-color: #ab755c !important;
   box-shadow: 0 12px 35px rgba(6,4,12,.4),0 0 0 1px rgba(225,150,87,.08) !important;
 }
 html :is(.stat-card,.story-card,.character-card,.moment-card,.idea-card,
-  .favorite-card,.recent-story,.quote-card,.relationship-card,
+  .favorite-card,.recent-story,.relationship-card,
   .search-result-card,.detail-section,.detail-secret-card,
   .detail-relation-row,.character-moment-row,.result-group)
   :is(h1,h2,h3,h4,b,strong) {
   color: #ffe5c9 !important;
 }
 html :is(.stat-card,.story-card,.character-card,.moment-card,.idea-card,
-  .favorite-card,.recent-story,.quote-card,.relationship-card,
+  .favorite-card,.recent-story,.relationship-card,
   .search-result-card,.detail-section,.detail-secret-card,
   .detail-relation-row,.character-moment-row,.result-group)
   :is(p,small) {
   color: #cfbad0 !important;
 }
 html :is(.stat-card,.story-card,.character-card,.moment-card,.idea-card,
-  .favorite-card,.recent-story,.quote-card,.relationship-card,
+  .favorite-card,.recent-story,.relationship-card,
   .search-result-card,.detail-section,.detail-relation-row)
   :is(.tag-pill,.moment-card-meta,.story-card-meta,.character-age) {
   color: #e7ba92 !important;
@@ -443,11 +405,9 @@ html .ssu-progress { background: #f0a55e; }
 /* Responsive: atmosphere remains, floating ornaments do not obstruct taps. */
 @media (max-width: 960px) {
   html .hero-card { padding: 32px 26px; }
-  html .hero-card::after { right: 14px; bottom: 11px; font-size: 8px; }
 }
 @media (max-width: 700px) {
   html .hero-card { padding: 26px 18px 55px; }
-  html .hero-card::after { right: 14px; bottom: 11px; }
   html .hero-art::after { font-size: 29px; right: 0; }
   html .page-header h1::after { font-size: .35em; }
   html .decor-cloud::after { display: none; }
@@ -539,56 +499,15 @@ html body .sidebar-season p b { color: #ffe7c2 !important; }
 html body .season-progress { background: #62445a !important; }
 
 /* The ACTUAL inspiration strip and sign-off at the bottom of Home */
-html body .inspiration-strip {
-  background:
-    radial-gradient(circle at 92% 25%, rgba(244,161,88,.12), transparent 30%),
-    linear-gradient(110deg, #483049, #2e223b 68%, #392941) !important;
-  border: 1px solid #a47360 !important;
-  box-shadow: 0 14px 32px rgba(0,0,0,.23), inset 0 0 28px rgba(241,176,99,.025);
-}
-html body .inspiration-strip::before {
-  content: '✧';
-  position: absolute;
-  right: 8%;
-  top: -26px;
-  color: rgba(255,197,130,.24);
-  font-size: 90px;
-  pointer-events: none;
-}
-html body .inspiration-icon {
-  background: linear-gradient(145deg, #7e4a4d, #603b59) !important;
-  color: #ffd19a !important;
-  border: 1px solid #ba8367;
-  box-shadow: 0 0 18px rgba(230,150,83,.15);
-}
-html body .inspiration-icon svg { color: #ffd19a !important; stroke: currentColor; }
-html body .inspiration-strip .eyebrow { color: #f6bd81 !important; }
-html body .inspiration-strip h3 { color: #ffe6c6 !important; }
-html body .inspiration-strip p { color: #e4c9da !important; }
-html body .inspiration-strip .btn { position: relative; z-index: 1; }
-html body .strip-doodle { color: #f1af86 !important; }
-html body .home-bottom-line { color: #cbb0c5 !important; }
-html body .home-bottom-line span { color: #ecab72 !important; }
-html body .home-bottom-line::after { content: '  🦇'; color: #edac80; }
 
 /* Home dashboard pieces and illustrated thumbnail placeholders */
 html body .recent-story,
 html body .favorite-card,
 html body .mini-empty,
-html body .quote-card,
 html body .empty-state,
 html body .inline-empty {
   background: linear-gradient(145deg, #30233b, #271d33) !important;
   border-color: #684a61 !important;
-}
-html body .quote-card::after { color: rgba(245,169,104,.15); }
-html body .quote-card blockquote { color: #f7d8ce !important; }
-html body .quote-card-top,
-html body .quote-card-bottom { color: #e9b38c !important; }
-html body .quote-card-top button {
-  color: #ffc38b !important;
-  background: #4d3550 !important;
-  border-color: #866077 !important;
 }
 html body .mini-empty :is(b,p), html body .inline-empty > span { color: #e8cbd6 !important; }
 html body .mini-empty-icon,
@@ -890,7 +809,7 @@ html body .moment-reader-link { color: #ffc994 !important; }
 
 /* Selectors with icon or SVG ink originally pale pink */
 html body :is(
-  .relationship-summary,.inspiration-strip,.sidebar-latest-story,
+  .relationship-summary,.sidebar-latest-story,
   .idea-mantra,.search-hero,.stat-card,.story-intro-note,
   .moments-intro,.modal-head,.tree-tools
 ) > svg { color: #f5bb82 !important; stroke: currentColor; }
