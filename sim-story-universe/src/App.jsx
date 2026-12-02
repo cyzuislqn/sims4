@@ -1,3 +1,4 @@
+import albumSample from './album-sample.json';
 import AlbumCover from './AlbumCover.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -174,24 +175,7 @@ function TagsField({ label = 'Теги', value = [], onChange, placeholder = 'д
 export default function App() {
   const [data, setData] = useState(() => {
     if (isSupabaseConfigured) return Object.fromEntries(TABLES.map(t => [t, []]));
-    
-try {
-  const cached = localStorage.getItem('ssu-demo-data-v1');
-  if (!cached) return demoData();
-
-  const merged = { ...demoData(), ...JSON.parse(cached) };
-
-  for (const table of TABLES) {
-    merged[table] = safeArray(merged[table])
-      .flat(Infinity)
-      .filter(row => row && typeof row === 'object' && !Array.isArray(row));
-  }
-
-  return merged;
-} catch {
-  return demoData();
-}
-
+    return { ...Object.fromEntries(TABLES.map(t => [t, []])), ...albumSample };
   });
   const [user, setUser] = useState(null);
   const [activeSection, setActiveSection] = useState('home');
@@ -258,16 +242,7 @@ try {
     return () => window.removeEventListener('keydown', onShortcut);
   }, []);
 
-  useEffect(() => {
-    if (!supabase) {
-      try { localStorage.setItem('ssu-demo-data-v1', JSON.stringify(data)); }
-      catch { notify('Локальное хранилище заполнено. Экспортируй резервную копию и уменьши размер фото.', 'error'); }
-    }
-  }, [data, notify]);
-
-  const canEdit =
-  !isSupabaseConfigured ||
-  user?.id === '28dccdbc-5527-42df-82e3-47ca97ab4d7f';
+  const canEdit = false;
   const chapters = safeArray(data.chapters).slice().sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
   const currentChapter = chapters.find(chapter => chapter.is_current) || chapters[0] || null;
   const characters = safeArray(data.characters);
@@ -602,7 +577,7 @@ setData(prev => ({
         <div className="topbar-left"><IconButton title="Открыть меню" className="menu-toggle" onClick={() => setMobileMenu(true)}><Menu size={20} /></IconButton><div className="breadcrumb"><span>Моя вселенная</span><ChevronRight size={14} /><strong>{NAV.find(n => n.id === activeSection)?.label || 'Главная'}</strong></div></div>
         <div className="topbar-actions"><label className="top-search"><Search size={17} /><input value={globalSearch} onChange={e => { setGlobalSearch(e.target.value); if (e.target.value && activeSection !== 'search') setActiveSection('search'); }} placeholder="Найти сим, главу, секрет…" /><kbd>⌘ K</kbd></label><span className={`connection-badge ${isSupabaseConfigured ? (supabaseError ? 'offline' : 'online') : 'demo'}`}><i />{isSupabaseConfigured ? (supabaseError ? 'проверить связь' : 'облако') : 'демо'}</span><button className="top-login" onClick={() => user ? signOut() : (isSupabaseConfigured ? setModal({ type: 'login' }) : notify('Подключи Supabase по инструкции, чтобы открыть облачный редактор.', 'info'))}>{user ? <><LogOut size={15} /><span>Выйти</span></> : <><KeyRound size={15} /><span>{canEdit ? 'Редактор' : 'Войти'}</span></>}</button></div>
       </header>
-      {!isSupabaseConfigured && <div className="demo-banner"><Sparkles size={16} /><span><b>Демо-режим.</b> Сейчас изменения сохраняются только в этом браузере. Чтобы синхронизировать всё между телефоном и компьютером, подключи Supabase по инструкции в README.</span><button onClick={() => setModal({ type: 'setup' })}>Как подключить <ArrowUpRight size={14} /></button></div>}
+      {!isSupabaseConfigured && <div className="demo-banner"><BookOpen size={16}/> Превью обложки · Снимок публичного архива. Главы показаны в отрывках.</div>}
       {isSupabaseConfigured && !user && <div className="readonly-banner"><ShieldCheck size={16} /><span>Ты смотришь публичный архив. Для создания и редактирования записей войди в свой аккаунт.</span><button onClick={() => setModal({ type: 'login' })}>Войти <ArrowUpRight size={14} /></button></div>}
       {supabaseError && <div className="error-banner"><CircleHelp size={16} /><span>Не удалось прочитать таблицы: {supabaseError}. Проверь, что SQL из папки <code>supabase</code> выполнен в проекте.</span><button onClick={loadAll}><RefreshCw size={14} /> Повторить</button></div>}
       {!hasLoaded ? <div className="loading-state"><div className="loader-heart">♡</div><p>Открываем архив твоей вселенной…</p></div> : <>
