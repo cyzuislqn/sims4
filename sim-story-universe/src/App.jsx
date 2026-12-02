@@ -1,3 +1,4 @@
+import AlbumCover from './AlbumCover.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen, Camera, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Cloud,
@@ -605,7 +606,7 @@ setData(prev => ({
       {isSupabaseConfigured && !user && <div className="readonly-banner"><ShieldCheck size={16} /><span>Ты смотришь публичный архив. Для создания и редактирования записей войди в свой аккаунт.</span><button onClick={() => setModal({ type: 'login' })}>Войти <ArrowUpRight size={14} /></button></div>}
       {supabaseError && <div className="error-banner"><CircleHelp size={16} /><span>Не удалось прочитать таблицы: {supabaseError}. Проверь, что SQL из папки <code>supabase</code> выполнен в проекте.</span><button onClick={loadAll}><RefreshCw size={14} /> Повторить</button></div>}
       {!hasLoaded ? <div className="loading-state"><div className="loader-heart">♡</div><p>Открываем архив твоей вселенной…</p></div> : <>
-        {activeSection === 'home' && <HomePage data={data} characters={characters} stories={stories} ideas={ideas} setSection={changeSection} openStory={setStoryOpen} openCharacter={setViewCharacter} createCharacter={() => startCreate('character')} createStory={() => startCreate('story')} />}
+        {activeSection === 'home' && <HomePage generation={currentChapter?.generation} data={data} characters={characters} stories={stories} ideas={ideas} setSection={changeSection} openStory={setStoryOpen} openCharacter={setViewCharacter} createCharacter={() => startCreate('character')} createStory={() => startCreate('story')} />}
         {activeSection === 'characters' && <CharactersPage characters={characters} relationships={relationships} onCreate={() => startCreate('character')} onEdit={c => startEdit('character', c)} onOpen={setViewCharacter} onDelete={c => requireEdit(() => setModal({ type: 'confirmDelete', table: 'characters', record: c, title: c.name }))} canEdit={canEdit} />}
         {activeSection === 'moments' && <MomentsPage moments={moments} characters={characters} stories={stories} onCreate={() => startCreate('moment')} onEdit={m => startEdit('moment', m)} onOpen={setMomentOpen} onDelete={m => requireEdit(() => setModal({ type: 'confirmDelete', table: 'moments', record: m, title: m.title }))} canEdit={canEdit} />}
         {activeSection === 'stories' && <StoriesPage stories={stories} chapters={chapters} onCreate={() => startCreate('story')} onCreateChapter={() => startCreate('chapter')} onEditChapter={chapter => startEdit('chapter', chapter)} onSetCurrentChapter={setCurrentChapter} onEdit={s => startEdit('story', s)} onOpen={setStoryOpen} onDelete={s => requireEdit(() => setModal({ type: 'confirmDelete', table: 'stories', record: s, title: s.title }))} onDeleteChapter={chapter => requireEdit(() => setModal({ type: 'confirmDelete', table: 'chapters', record: chapter, title: chapter.title }))} canEdit={canEdit} />}
@@ -639,29 +640,28 @@ function PageHeader({ kicker, title, description, action, actionLabel, actionIco
 }
 function SectionTitle({ children, aside }) { return <div className="section-title"><h2>{children}</h2>{aside}</div>; }
 
-function HomePage({ data, characters, stories, ideas, setSection, openStory, openCharacter, createCharacter, createStory }) {
+function HomePage({ generation, data, characters, stories, ideas, setSection, openStory, openCharacter, createCharacter, createStory }) {
   const storyCover = story => story.cover_url || safeArray(story.blocks).find(block => block.type === 'image' && block.url)?.url || '';
   const favorites = characters.filter(c => c.is_favorite).slice(0, 3);
-  const recentStories = [...stories].sort((a,b) => new Date(b.created_at || 0)-new Date(a.created_at || 0)).slice(0, 3);
+  const latest = stories.filter(s => s.published).sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0];
+  const cover = latest && storyCover(latest);
   return <div className="page-content home-page">
-    <section className="hero-card">
-      <div className="hero-background-shapes"><span className="hero-orb orb-one"/><span className="hero-orb orb-two"/><span className="hero-line line-one"/><span className="hero-line line-two"/></div>
-      <div className="hero-copy"><h1>Каждая жизнь —<br /><em>целая вселенная.</em></h1><p>Собирай судьбы, береги воспоминания и пиши историю, которая будет жить поколениями.</p><div className="hero-buttons"><Button icon={BookOpen} onClick={() => setSection('stories')}>Читать истории</Button><Button variant="white" icon={Plus} onClick={createCharacter}>Создать персонажа</Button></div></div>
-      <div className="hero-art" aria-hidden="true"><div className="hero-window"><div className="window-sky"><span className="sun-dot"/><span className="cloudlet cloudlet-a"/><span className="cloudlet cloudlet-b"/><div className="window-hill hill-back"/><div className="window-hill hill-front"/></div><div className="window-cross-v"/><div className="window-cross-h"/><div className="flower-pot"><span>✿</span><div /></div></div><div className="hero-cat">ฅ^•ﻌ•^ฅ</div></div>
+    <AlbumCover characters={characters} generation={generation} latest={latest} openStory={openStory} openCharacter={openCharacter} setSection={setSection}/>
+    <section className="album-chapters">
+      <SectionTitle aside={<button className="text-link" onClick={() => setSection('stories')}>Все главы <ArrowUpRight size={14}/></button>}>Последняя глава</SectionTitle>
+      {latest ? <button className={'album-feature' + (cover ? '' : ' no-cover')} onClick={() => openStory(latest)}>
+        {cover && <img src={cover} alt=""/>}
+        <div><strong>{latest.title}</strong>{latest.subtitle && <p>{latest.subtitle}</p>}</div>
+      </button> : <div className="inline-empty"><span>Опубликованных глав пока нет.</span></div>}
     </section>
+      <section className="home-section favorites-section"><SectionTitle aside={<button className="text-link" onClick={() => setSection('characters')}>Весь архив <ArrowUpRight size={14}/></button>}>Избранные симы <span className="title-flower">♡</span></SectionTitle>
+        {favorites.length ? <div className="favorites-grid">{favorites.map(c => <button className="favorite-card" key={c.id} onClick={() => openCharacter(c)}><div className="favorite-avatar-wrap"><Avatar character={c} size="lg"/><span className="favorite-star"><Star size={12} fill="currentColor"/></span></div><strong>{c.name}</strong><small>{c.career || 'История продолжается'}</small><span className="favorite-caption">открыть досье <ArrowUpRight size={12}/></span></button>)}</div> : <div className="mini-empty"><div className="mini-empty-icon"><Star size={20}/></div><b>Кто станет любимчиком?</b><p>Отметь сердечком важных персонажей — они появятся здесь.</p><Button variant="soft" icon={Plus} onClick={() => setSection('characters')}>Выбрать сима</Button></div>}
+      </section>
     <div className="stats-row">
       <div className="stat-card"><span className="stat-icon stat-pink"><Users size={19}/></span><div><strong>{characters.length.toString().padStart(2,'0')}</strong><small>персонажа</small></div><span className="stat-spark">✧</span></div>
       <div className="stat-card"><span className="stat-icon stat-lilac"><BookOpen size={19}/></span><div><strong>{stories.length.toString().padStart(2,'0')}</strong><small>глав в архиве</small></div><span className="stat-spark">✧</span></div>
       <div className="stat-card"><span className="stat-icon stat-peach"><Heart size={19}/></span><div><strong>{safeArray(data.relationships).length.toString().padStart(2,'0')}</strong><small>связей между ними</small></div><span className="stat-spark">✧</span></div>
       <div className="stat-card"><span className="stat-icon stat-mint"><Lightbulb size={19}/></span><div><strong>{ideas.length.toString().padStart(2,'0')}</strong><small>идей на потом</small></div><span className="stat-spark">✧</span></div>
-    </div>
-    <div className="home-two-col">
-      <section className="home-section recent-section"><SectionTitle aside={<button className="text-link" onClick={() => setSection('stories')}>Все главы <ArrowUpRight size={14}/></button>}>Последние главы <span className="title-flower">✿</span></SectionTitle>
-        {recentStories.length ? <div className="recent-stories">{recentStories.map((story, i) => <article key={story.id} className={`recent-story recent-story-${i+1}`} onClick={() => openStory(story)}><div className={`story-thumbnail ${storyCover(story) ? 'has-story-cover' : ''}`}>{storyCover(story) && <img className="story-thumbnail-image" src={storyCover(story)} alt={`Обложка главы ${story.title}`} loading="lazy"/>}<span className="thumb-sun"/><span className="thumb-hill"/><span className="thumb-flower">✿</span><span className="thumb-num">{String(stories.indexOf(story)+1).padStart(2,'0')}</span></div><div className="recent-story-copy"><div className="mini-meta"><span>{story.mood || 'Глава'}</span><i>·</i><span>{story.subtitle || 'История династии'}</span></div><h3>{story.title}</h3><p>{story.content || safeArray(story.blocks).find(b => b.type === 'paragraph')?.text || 'Новая глава ждёт своего часа…'}</p><button>Открыть главу <ChevronRight size={14}/></button></div></article>)}</div> : <div className="inline-empty"><BookOpen size={18}/><span>Первая глава ещё впереди.</span><button onClick={createStory}>Написать её <Plus size={14}/></button></div>}
-      </section>
-      <section className="home-section favorites-section"><SectionTitle aside={<button className="text-link" onClick={() => setSection('characters')}>Весь архив <ArrowUpRight size={14}/></button>}>Избранные симы <span className="title-flower">♡</span></SectionTitle>
-        {favorites.length ? <div className="favorites-grid">{favorites.map(c => <button className="favorite-card" key={c.id} onClick={() => openCharacter(c)}><div className="favorite-avatar-wrap"><Avatar character={c} size="lg"/><span className="favorite-star"><Star size={12} fill="currentColor"/></span></div><strong>{c.name}</strong><small>{c.career || 'История продолжается'}</small><span className="favorite-caption">открыть досье <ArrowUpRight size={12}/></span></button>)}</div> : <div className="mini-empty"><div className="mini-empty-icon"><Star size={20}/></div><b>Кто станет любимчиком?</b><p>Отметь сердечком важных персонажей — они появятся здесь.</p><Button variant="soft" icon={Plus} onClick={() => setSection('characters')}>Выбрать сима</Button></div>}
-      </section>
     </div>
   </div>;
 }
