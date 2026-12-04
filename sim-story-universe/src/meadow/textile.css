@@ -1,5 +1,4 @@
-.felt-meadow {background:var(--cotton,#faf7f0);height:clamp(290px,32vw,475px)}
-.felt-meadow::before {z-index:5;background:linear-gradient(to bottom,var(--cotton,#faf7f0),transparent 14%,transparent 94%,#faf7f05c)}
+.felt-meadow {height:clamp(290px,32vw,475px)}
 .textile-world {position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;--pan:0px}
 .textile-hills {position:absolute;inset:0 -1%;width:102%;height:100%;max-width:none;object-fit:cover;transform:translateX(calc(var(--pan)*-.65));transition:transform .65s ease-out}
 .textile-world .felt-object,.textile-world .textile-lamb {position:absolute;padding:0;border:0;background:transparent;box-shadow:none;line-height:0;cursor:pointer;touch-action:manipulation;min-width:0;min-height:0}
@@ -36,3 +35,34 @@
 }
 .textile-lamb span {transform:translateY(var(--lift,0px)) scaleY(var(--squash,1));scale:var(--face,1) 1;transition:scale .32s ease-in-out}
 @media(prefers-reduced-motion:reduce){.textile-lamb span{transition:none}}
+
+/* The mask shares the photograph's aspect ratio and crop, including on narrow screens. */
+.textile-hills {
+  mask: url('../assets/meadow-edge/horizon.png') center / cover no-repeat;
+}
+.meadow-embroidery {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+}
+.meadow-embroidery span {
+  position:absolute; display:block; transform-origin:14% 96%;
+}
+.meadow-embroidery img { display:block;width:100%;height:auto;transform-origin:12% 96% }
+.willow-stem {left:-1%;bottom:72%;width:clamp(72px,11vw,160px);rotate:7deg}
+.flower-stem {right:-.45%;bottom:74%;width:clamp(38px,4.7vw,72px);rotate:-12deg}
+@media(min-width:701px) {
+  .felt-meadow {padding-top:20px;box-sizing:content-box}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .willow-stem {--open:var(--willow-open,1)}
+ .flower-stem {--open:var(--flowers-open,1)}
+ .meadow-embroidery span {
+   transform:translateY(calc((1 - var(--open))*5px)) rotate(calc((1 - var(--open))*5deg));
+ }
+ .meadow-embroidery img {clip-path:inset(calc((1 - var(--open))*95%) 0 0)}
+ .textile-hills {translate:0 calc((1 - var(--hills-open,1))*6px)}
+}
+@media(max-width:700px){
+ .textile-hills{mask-position:55% center}
+ .willow-stem{left:-3%;width:66px;bottom:67%}
+ .flower-stem{right:-2%;width:38px;bottom:65%}
+}

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import hills from '../assets/meadow/hills.webp';
+import willow from '../assets/meadow-edge/willow.webp';
+import wildflowers from '../assets/meadow-edge/wildflowers.webp';
 import './textile.css';
 
 const images = import.meta.glob('../assets/meadow/*.webp', { eager: true, import: 'default' });
@@ -89,6 +91,29 @@ export default function TextileWorld({active,reduced}){
   const opener=useRef(null),menu=useRef(null),stage=useRef(null);
   function close(){setSelected(null);opener.current?.focus({preventScroll:true});}
   useEffect(()=>{if(selected!==null)menu.current?.querySelector('button')?.focus({preventScroll:true});},[selected]);
+  useEffect(()=>{
+    const canvas=stage.current;
+    if (!active || reduced) return;
+    let pending=0;
+    function update(){
+      pending=0;
+      const rect=canvas.getBoundingClientRect();
+      const depth=(window.innerHeight-rect.top)/rect.height;
+      const range=(start,end)=>Math.max(0,Math.min(1,(depth-start)/(end-start)));
+      canvas.style.setProperty('--willow-open',range(0,.54));
+      canvas.style.setProperty('--flowers-open',range(.14,.78));
+      canvas.style.setProperty('--hills-open',range(.18,.93));
+    }
+    function schedule(){if(!pending)pending=requestAnimationFrame(update);}
+    update();
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule);
+    return ()=>{
+      cancelAnimationFrame(pending);
+      window.removeEventListener('scroll',schedule);
+      window.removeEventListener('resize',schedule);
+    };
+  },[active,reduced]);
   function parallax(e){
     if(reduced || !active || e.pointerType!=='mouse')return;
     const rect=stage.current.getBoundingClientRect();
@@ -97,6 +122,10 @@ export default function TextileWorld({active,reduced}){
   return <div ref={stage} className="textile-world" data-paused={!active||reduced} onPointerMove={parallax}
     onPointerLeave={()=>stage.current.style.setProperty('--pan','0px')} onKeyDown={e=>{if(e.key==='Escape'&&selected!==null)close();}}>
     <img className="textile-hills" src={hills} alt="" onClick={()=>setSelected(null)}/>
+    <div className="meadow-embroidery" aria-hidden="true">
+      <span className="willow-stem"><img alt="" src={willow}/></span>
+      <span className="flower-stem"><img alt="" src={wildflowers}/></span>
+    </div>
     {objects.map((item,index)=><Ornament key={item[0]} item={item} index={index} reduced={reduced}/>)}
     {paths.map((_,index)=><Animal key={index} index={index} active={active} reduced={reduced} selected={selected===index} command={commands[index]}
       select={(i,el)=>{opener.current=el;setSelected(i);}}/>)}
