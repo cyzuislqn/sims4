@@ -105,4 +105,75 @@ export function initEnhancements() {
   setupProgress();
   setupSparkles();
   setupReveal();
+  setupHeroParticles();
+}
+
+ // Lightweight canvas particles, scoped to the home hero.
+function setupHeroParticles() {
+  const root = document.getElementById('root');
+  if (!root || !window.matchMedia) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let hero = null, canvas = null, frame = 0, resize = null, stop = null;
+  function detach() {
+    cancelAnimationFrame(frame);
+    resize?.disconnect();
+    stop?.();
+    canvas?.remove();
+    hero = canvas = resize = stop = null;
+    frame = 0;
+  }
+  function sync() {
+    const next = root.querySelector('.home-page .hero-card');
+    if (motion.matches || !next) { if (hero) detach(); return; }
+    if (next === hero) return;
+    detach();
+    hero = next;
+    canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    Object.assign(canvas.style, {position:'absolute', inset:'0', width:'100%', height:'100%', pointerEvents:'none', zIndex:'1', borderRadius:'inherit'});
+    if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+    hero.prepend(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { detach(); return; }
+    let w=0,h=0, dots=[], last=0, visible=true;
+    const pointer={x:-1000,y:-1000};
+    const move=e=>{const b=hero.getBoundingClientRect();pointer.x=e.clientX-b.left;pointer.y=e.clientY-b.top;};
+    const leave=()=>{pointer.x=pointer.y=-1000;};
+    function size() {
+      w=hero.clientWidth; h=hero.clientHeight;
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      dots=Array.from({length:Math.min(48,Math.max(12,Math.round(w*h/10000)))},()=>({x:Math.random()*w,y:Math.random()*h,r:0.7+Math.random()*1.7,v:5+Math.random()*9,a:0.18+Math.random()*0.32,phase:Math.random()*Math.PI*2}));
+    }
+    function draw(t) {
+      frame=0;
+      if (!visible || document.hidden) return;
+      const dt=last?Math.min((t-last)/1000,0.05):0;last=t;
+      ctx.clearRect(0,0,w,h);
+      for(const p of dots){
+        p.y-=p.v*dt;p.x+=Math.sin(t/1800+p.phase)*4*dt;
+        if(p.y< -4){p.y=h+4;p.x=Math.random()*w;}
+        const dx=p.x-pointer.x,dy=p.y-pointer.y,d=Math.hypot(dx,dy);
+        if(d>0&&d<70){p.x+=dx/d*(70-d)*dt*0.4;p.y+=dy/d*(70-d)*dt*0.4;}
+        if(p.x< -4)p.x=w+4;if(p.x>w+4)p.x=-4;
+        ctx.globalAlpha=p.a*(0.8+0.2*Math.sin(t/1200+p.phase));
+        ctx.fillStyle=p.r>1.5?'#ffffff':'#c66b94';
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+      }
+      frame=requestAnimationFrame(draw);
+    }
+    function resume(){if(!frame&&visible&&!document.hidden){last=0;frame=requestAnimationFrame(draw);}}
+    const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)resume();else{cancelAnimationFrame(frame);frame=0;}});
+    io.observe(hero);
+    resize=new ResizeObserver(size);resize.observe(hero);size();
+    hero.addEventListener('pointermove',move,{passive:true});hero.addEventListener('pointerleave',leave);
+    document.addEventListener('visibilitychange',resume);
+    const target=hero;
+    stop=()=>{io.disconnect();target.removeEventListener('pointermove',move);target.removeEventListener('pointerleave',leave);document.removeEventListener('visibilitychange',resume);};
+    resume();
+  }
+  new MutationObserver(sync).observe(root,{childList:true,subtree:true});
+  motion.addEventListener('change',sync);
+  sync();
 }
