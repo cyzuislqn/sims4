@@ -12,7 +12,7 @@ function Diorama({ reduced, selected, commands, select, light }) {
     <OrthographicCamera makeDefault position={[0,6,12]} rotation={[-.43,0,0]}
       zoom={Math.min(size.width/width,size.height/6.4)} near={.1} far={80}/>
     <hemisphereLight args={['#fff5e3','#b7a598',1.8]}/>
-    <directionalLight position={[-5,9,6]} color="#fff4dd" intensity={2.2}/>
+    <directionalLight position={[-5,9,6]} color="#fff4dd" intensity={1.7}/>
     <Materials light={light}><Landscape width={width} light={light} reduced={reduced}/>
       {[0,1,2].map(index=><Sheep key={index} index={index} width={width} light={light}
         reduced={reduced} selected={selected===index} command={commands[index]} onSelect={select}/>)}
