@@ -130,7 +130,7 @@ function setupHeroParticles() {
     hero = next;
     canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
-    Object.assign(canvas.style, {position:'absolute', inset:'0', width:'100%', height:'100%', pointerEvents:'none', zIndex:'1', borderRadius:'inherit'});
+    Object.assign(canvas.style, {position:'absolute', inset:'0', width:'100%', height:'100%', pointerEvents:'none', zIndex:'5', borderRadius:'inherit'});
     if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
     hero.prepend(canvas);
     const ctx = canvas.getContext('2d');
@@ -144,7 +144,7 @@ function setupHeroParticles() {
       const dpr=Math.min(window.devicePixelRatio||1,2);
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      dots=Array.from({length:Math.min(48,Math.max(12,Math.round(w*h/10000)))},()=>({x:Math.random()*w,y:Math.random()*h,r:0.7+Math.random()*1.7,v:5+Math.random()*9,a:0.18+Math.random()*0.32,phase:Math.random()*Math.PI*2}));
+      dots=Array.from({length:Math.min(100,Math.max(35,Math.round(w*h/4500)))},()=>({x:Math.random()*w,y:Math.random()*h,r:1.2+Math.random()*2.2,v:5+Math.random()*9,a:0.48+Math.random()*0.35,phase:Math.random()*Math.PI*2}));
     }
     function draw(t) {
       frame=0;
@@ -158,7 +158,7 @@ function setupHeroParticles() {
         if(d>0&&d<70){p.x+=dx/d*(70-d)*dt*0.4;p.y+=dy/d*(70-d)*dt*0.4;}
         if(p.x< -4)p.x=w+4;if(p.x>w+4)p.x=-4;
         ctx.globalAlpha=p.a*(0.8+0.2*Math.sin(t/1200+p.phase));
-        ctx.fillStyle=p.r>1.5?'#ffffff':'#c66b94';
+        ctx.fillStyle=p.r>2.6?'#ffffff':'#b65383';
         ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
       }
       frame=requestAnimationFrame(draw);
