@@ -1,0 +1,14 @@
+.felt-meadow { position:relative; isolation:isolate; width:100%; height:clamp(290px,32vw,475px); background:linear-gradient(to bottom,transparent,#e3e9e3 32%,#c9d8d1 65%,#cbd4b6); }
+.meadow-world { height:100%; }
+.felt-meadow::before { content:''; pointer-events:none; position:absolute; z-index:1; inset:0; background:linear-gradient(to bottom,var(--cotton,#faf7f0),transparent 25%,transparent 90%,#faf7f050); }
+.sheep-hit { width:clamp(44px,6vw,104px); height:clamp(44px,5vw,82px); border:0; border-radius:50%; background:transparent; cursor:pointer; touch-action:manipulation; }
+.sheep-hit:focus-visible { outline:2px dashed #7c584b; }
+.meadow-menu,.meadow-retry { position:absolute; z-index:6; bottom:10px; left:50%; transform:translateX(-50%); border:1px solid #cbb9a5; border-radius:16px; background:var(--linen),#fff8ec; color:#533f36; padding:9px 14px; box-shadow:0 4px 16px #71574427; }
+.meadow-menu { width:max-content; max-width:calc(100% - 20px); }
+.meadow-menu header,.meadow-menu > div { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.meadow-menu header { justify-content:space-between; font:18px Georgia,serif; }
+.meadow-menu button { min-height:40px; padding:4px 10px; border:1px dashed #c9ab99; border-radius:10px; background:#f7ebe2; color:#574538; font-size:13px; }
+.meadow-menu header button { min-width:40px; background:transparent; border:0; font-size:23px; }
+.meadow-menu button:hover { background:#e9dfc9; }
+.home-colophon.site-footer { margin:0; padding:12px clamp(14px,4vw,70px); background:var(--linen),var(--cotton); }
+@media(max-width:700px){.felt-meadow{height:320px}.meadow-menu button{min-height:44px}}

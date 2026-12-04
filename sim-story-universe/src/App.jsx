@@ -9,6 +9,7 @@ import {
   CalendarDays, Sparkles,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './supabase.js';
+import FeltMeadow from './meadow/FeltMeadow.jsx';
 import AlbumPhoto from './AlbumPhoto.jsx';
 import { usePanelFocus } from './usePanelFocus.js';
 import FeltMascot from './FeltMascot.jsx';
@@ -580,7 +581,8 @@ setData(prev => ({
 
   const signOut = async () => { if (supabase) { const { error } = await supabase.auth.signOut(); if (error) notify(error.message, 'error'); else { setUser(null); notify('Ты вышла из редакторского аккаунта.'); } } };
 
-  return <div className="app-shell">
+  const colophon = <footer className={activeSection === 'home' ? 'site-footer home-colophon' : 'site-footer'}><span>SIM STORY UNIVERSE <b>·</b> 2026</span><button onClick={() => setModal({ type: 'backup' })}><Settings2 size={14} /> Данные и копии</button></footer>;
+  return <><div className="app-shell">
     <div className="floating-decor decor-heart">♡</div><div className="floating-decor decor-star">✧</div><div className="floating-decor decor-cloud"><Cloud size={52} strokeWidth={1} /></div>
     <aside ref={menuPanel} aria-label="Меню архива" className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
       <div className="brand-lockup"><button className="album-brand" aria-label="Sim Story Universe · На главную" onClick={() => changeSection('home')}>
@@ -616,7 +618,7 @@ setData(prev => ({
         {activeSection === 'ideas' && <IdeasPage ideas={ideas} onCreate={() => startCreate('idea')} onEdit={i => startEdit('idea', i)} onDelete={i => requireEdit(() => setModal({ type: 'confirmDelete', table: 'ideas', record: i, title: i.title }))} canEdit={canEdit} />}
         {activeSection === 'search' && <SearchPage query={globalSearch} setQuery={setGlobalSearch} tags={allTags} selectedTag={selectedTag} setSelectedTag={setSelectedTag} results={filteredSearch} onOpenCharacter={setViewCharacter} onOpenStory={setStoryOpen} onOpenRelationship={r => startEdit('relationship', r)} characters={characters} onCreateCharacter={() => startCreate('character')} />}
       </>}
-      <footer className="site-footer"><span>SIM STORY UNIVERSE <b>·</b> 2026</span><button onClick={() => setModal({ type: 'backup' })}><Settings2 size={14} /> Данные и копии</button></footer>
+      {activeSection !== 'home' && colophon}
     </main>
 
     {modal?.type === 'character' && <CharacterModal record={editing} onClose={() => { setModal(null); setEditing(null); }} onSave={saveCharacter} characters={characters} stories={stories} uploadImage={uploadImage} deleteStoredImage={deleteStoredImage} onDelete={() => setModal({ type: 'confirmDelete', table: 'characters', record: editing, title: editing?.name })} notify={notify} />}
@@ -633,7 +635,7 @@ setData(prev => ({
      {momentOpen && <MomentReader moment={moments.find(m => m.id === momentOpen.id) || momentOpen} characters={characters} stories={stories} canEdit={canEdit} onEdit={m => { setMomentOpen(null); startEdit('moment', m); }} onClose={() => setMomentOpen(null)} onOpenStory={s => { setMomentOpen(null); setStoryOpen(s); }} />}
     {storyOpen && <StoryReader story={stories.find(s => s.id === storyOpen.id) || storyOpen} canEdit={canEdit} onEdit={s => { setStoryOpen(null); startEdit('story', s); }} onClose={() => setStoryOpen(null)} />}
     {toast && <div className={`toast toast-${toast.kind}`}><span>{toast.kind === 'error' ? <CircleHelp size={17} /> : <CheckCircle2 size={17} />}</span>{toast.message}<button onClick={() => setToast(null)}><X size={15} /></button></div>}
-  </div>;
+  </div>{activeSection === 'home' && <><FeltMeadow/>{colophon}</>}</>;
 }
 
 function PageHeader({ kicker, title, description, action, actionLabel, actionIcon: ActionIcon = Plus, icon: Icon = Sparkles, children }) {
