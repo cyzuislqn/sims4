@@ -6,6 +6,7 @@ import './enhance.css';
 import './newyear.css';
 import './newyear-components.css';
 import './newyear-readers.css';
+import './archive-components.css';
 import { initEnhancements } from './enhance.js';
 
 createRoot(document.getElementById('root')).render(

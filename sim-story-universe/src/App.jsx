@@ -9,6 +9,7 @@ import {
   CalendarDays, Sparkles,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './supabase.js';
+import ChapterCarousel from './ChapterCarousel.jsx';
 import { LIFE_FIRSTS, readLifeFirst, hasLifeFirst } from './characterMilestones.js';
 
 const TABLES = ['chapters', 'characters', 'stories', 'relationships', 'family_tree', 'ideas', 'tags', 'moments'];
@@ -81,6 +82,7 @@ const blankRelationship = () => ({ from_character: '', to_character: '', type: '
 const uid = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); }));
 const now = () => new Date().toISOString();
 const safeArray = (x) => Array.isArray(x) ? x : [];
+const storyCover = story => story.cover_url || safeArray(story.blocks).find(block => block.type === 'image' && block.url)?.url || '';
 const splitTags = (value) => [...new Set(String(value || '').split(/[,\n]/).map(s => s.trim().replace(/^#/, '')).filter(Boolean))];
 const titleCase = (s = '') => s ? s.charAt(0).toLocaleUpperCase('ru-RU') + s.slice(1) : '';
 function withTagAssignments(source) {
@@ -640,7 +642,6 @@ function PageHeader({ kicker, title, description, action, actionLabel, actionIco
 function SectionTitle({ children, aside }) { return <div className="section-title"><h2>{children}</h2>{aside}</div>; }
 
 function HomePage({ data, characters, stories, ideas, setSection, openStory, openCharacter, createCharacter, createStory }) {
-  const storyCover = story => story.cover_url || safeArray(story.blocks).find(block => block.type === 'image' && block.url)?.url || '';
   const favorites = characters.filter(c => c.is_favorite).slice(0, 3);
   const recentStories = [...stories].sort((a,b) => new Date(b.created_at || 0)-new Date(a.created_at || 0)).slice(0, 3);
   return <div className="page-content home-page">
@@ -700,7 +701,7 @@ function CharactersPage({ characters, relationships, onCreate, onEdit, onOpen, o
       </div>
     </div>
     <div className="list-toolbar"><label className="toolbar-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Имя, профессия, характер, первые события…"/><span>{searched.length}</span></label><button className={`filter-chip ${favoritesOnly ? 'is-on' : ''}`} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={15} fill={favoritesOnly ? 'currentColor' : 'none'}/> Избранное</button><label className="sort-select"><ListFilter size={15}/><select value={sort} onChange={e => setSort(e.target.value)}><option>Имя</option><option>Сначала новые</option></select><ChevronDown size={14}/></label></div>
-    {filtered.length ? <div className="character-grid">{filtered.map((c, index) => <CharacterCard key={c.id} character={c} characters={characters} relationships={relationships} index={index} onOpen={() => onOpen(c)} onEdit={() => onEdit(c)} onDelete={() => onDelete(c)} canEdit={canEdit} />)}</div> : <EmptyState icon={UserRound} title={search || favoritesOnly ? 'Никого не нашли' : `В поколении ${activeGeneration} пока нет персонажей в этой вкладке`} text={search || favoritesOnly ? 'Попробуй изменить поиск или снять фильтр.' : 'Добавь персонажа и укажи его поколение и роль в династии — он появится здесь.'} action={canEdit ? onCreate : undefined} actionLabel="Добавить персонажа" />}
+    {filtered.length ? <div className="character-grid focus-cards">{filtered.map((c, index) => <CharacterCard key={c.id} character={c} characters={characters} relationships={relationships} index={index} onOpen={() => onOpen(c)} onEdit={() => onEdit(c)} onDelete={() => onDelete(c)} canEdit={canEdit} />)}</div> : <EmptyState icon={UserRound} title={search || favoritesOnly ? 'Никого не нашли' : `В поколении ${activeGeneration} пока нет персонажей в этой вкладке`} text={search || favoritesOnly ? 'Попробуй изменить поиск или снять фильтр.' : 'Добавь персонажа и укажи его поколение и роль в династии — он появится здесь.'} action={canEdit ? onCreate : undefined} actionLabel="Добавить персонажа" />}
   </div>;
 }
 function CharacterCard({ character: c, characters, relationships, index, onOpen, onEdit, onDelete, canEdit }) {
@@ -716,17 +717,29 @@ function StoriesPage({ stories, chapters, onCreate, onCreateChapter, onEdit, onO
   const needle = search.toLocaleLowerCase('ru');
   const filtered = stories.filter(s => (mood === 'Все настроения' || s.mood === mood) && [s.title,s.subtitle,s.content,s.quote,...safeArray(s.tags)].join(' ').toLocaleLowerCase('ru').includes(needle)).sort((a,b) => new Date(a.created_at || 0)-new Date(b.created_at || 0));
   const orderedChapters = safeArray(chapters).slice().sort((a,b) => Number(a.sort_order || 0)-Number(b.sort_order || 0));
+  const visibleChapters = orderedChapters.flatMap(chapter => {
+    const chapterStories = filtered.filter(story => story.chapter_id === chapter.id);
+    if ((search || mood !== 'Все настроения') && !chapterStories.length) return [];
+    const cover = stories.filter(story => story.chapter_id === chapter.id)
+      .map(storyCover).find(Boolean);
+    return [{ chapter, chapterStories, cover }];
+  });
+  const chapterTarget = chapter => 'dynasty-chapter-' + chapter.id;
+  function openChapter(chapter) {
+    const details = document.getElementById(chapterTarget(chapter));
+    details.open = true;
+    details.querySelector('summary').focus();
+  }
   const unassigned = filtered.filter(story => !story.chapter_id || !orderedChapters.some(chapter => chapter.id === story.chapter_id));
   return <div className="page-content">
     <PageHeader kicker="CHAPTERS & LITTLE MEMORIES" title="Истории" description="Династия — как книга: главы поколений, а внутри — истории, сцены и письма." icon={BookOpen} action={canEdit ? onCreate : null} actionLabel="Новая история" />
     <div className="story-intro-note"><span>✧</span><p><b>Архив поколений.</b> Создавай отдельные главы династии, отмечай текущее поколение и складывай истории внутрь нужной главы. Старые записи можно перенести в любую главу.</p><span>♡</span></div>
     {canEdit && <div className="chapter-toolbar"><div><b>{orderedChapters.length} {orderedChapters.length === 1 ? 'глава династии' : 'глав династии'}</b><span> · {stories.length} историй в архиве</span></div><Button icon={Plus} onClick={onCreateChapter}>Создать главу династии</Button></div>}
     <div className="list-toolbar"><label className="toolbar-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Поиск по заголовкам и тексту…"/><span>{filtered.length}</span></label><label className="sort-select"><Flower2 size={15}/><select value={mood} onChange={e => setMood(e.target.value)}>{moods.map(m => <option key={m}>{m}</option>)}</select><ChevronDown size={14}/></label></div>
-    {orderedChapters.map(chapter => {
-      const chapterStories = filtered.filter(story => story.chapter_id === chapter.id);
-      const hasSearchMatch = !search && mood === 'Все настроения' ? true : chapterStories.length > 0;
-      if (!hasSearchMatch) return null;
-      return <details className="dynasty-chapter" key={chapter.id} open={Boolean(chapter.is_current) || Boolean(search)}>
+    {visibleChapters.length > 0 && <ChapterCarousel chapters={visibleChapters}
+      chapterTarget={chapterTarget} onOpen={openChapter}/>}
+    {visibleChapters.map(({ chapter, chapterStories }) => {
+      return <details className="dynasty-chapter" id={chapterTarget(chapter)} key={chapter.id} open={Boolean(chapter.is_current) || Boolean(search)}>
         <summary className="dynasty-chapter-summary">
           <span className="dynasty-chapter-number">{String(chapter.sort_order || 1).padStart(2,'0')}</span>
           <span className="dynasty-chapter-heading"><span className="dynasty-chapter-kicker">ПОКОЛЕНИЕ {String(chapter.generation || 1).padStart(2,'0')}{chapter.is_current ? ' · ТЕКУЩЕЕ' : ''}</span><b>{chapter.title}</b>{chapter.description && <small>{chapter.description}</small>}</span>
@@ -984,7 +997,7 @@ function MomentsPage({moments,characters,stories,onCreate,onEdit,onOpen,onDelete
  const filtered=moments.filter(m=>{const names=safeArray(m.character_ids).map(id=>characters.find(c=>c.id===id)?.name||'').join(' '),text=[m.title,m.description,m.content,names,...safeArray(m.tags)].join(' ').toLocaleLowerCase('ru-RU');return(!search||text.includes(search.trim().toLocaleLowerCase('ru-RU')))&&(characterFilter==='all'||safeArray(m.character_ids).includes(characterFilter))&&(tagFilter==='all'||safeArray(m.tags).includes(tagFilter))&&(!dateFilter||String(m.event_date||'').slice(0,10)===dateFilter)}).sort((a,b)=>new Date(b.event_date||b.created_at||0)-new Date(a.event_date||a.created_at||0));
  return <div className="page-content moments-page"><PageHeader kicker="LITTLE SCENES · BIG LEGACY" title="Моменты" description="Маленькие эпизоды, случайные скриншоты и детали, из которых складывается жизнь династии." icon={Camera} action={canEdit?onCreate:null} actionLabel="Добавить момент"/><div className="moments-intro"><span>✧</span><p><b>Не каждая сцена должна становиться главой.</b> Сохраняй здесь первые двойки, новые знакомства, семейные перепалки и маленькие перемены в героях.</p></div>
  <div className="list-toolbar moments-toolbar"><label className="toolbar-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Поиск по моментам и персонажам…"/><span>{filtered.length}</span></label><label className="sort-select"><Users size={15}/><select value={characterFilter} onChange={e=>setCharacterFilter(e.target.value)}><option value="all">Все персонажи</option>{characters.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><ChevronDown size={14}/></label><label className="sort-select"><Filter size={15}/><select value={tagFilter} onChange={e=>setTagFilter(e.target.value)}><option value="all">Все теги</option>{tags.map(t=><option key={t} value={t}>{t}</option>)}</select><ChevronDown size={14}/></label><label className="sort-select moments-date-filter"><CalendarDays size={15}/><input aria-label="Фильтр по дате" type="date" value={dateFilter} onChange={e=>setDateFilter(e.target.value)}/></label></div>
- {filtered.length?<div className="moment-grid">{filtered.map(m=>{const cover=m.cover_url||safeArray(m.images).find(p=>p.url)?.url,names=safeArray(m.character_ids).map(id=>characters.find(c=>c.id===id)?.name).filter(Boolean);return <article className="moment-card" key={m.id}><button className="moment-card-cover" onClick={()=>onOpen(m)}>{cover?<img src={cover} alt="" loading="lazy"/>:<span className="moment-cover-placeholder"><Camera size={28}/><i>✧</i></span>}<span className="moment-card-date">{m.event_date?new Date(m.event_date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}):'Без даты'}</span></button><div className="moment-card-copy"><div className="moment-card-meta"><span>{names.length?names.join(' · '):'Без персонажей'}</span><small>{safeArray(m.images).length} фото</small></div><button className="moment-card-title" onClick={()=>onOpen(m)}><h3>{m.title||'Без названия'}</h3></button><p>{m.description||m.content||'Этот момент пока хранит свои детали при себе…'}</p><div className="moment-card-tags">{safeArray(m.tags).slice(0,3).map(t=><TagPill key={t}>{t}</TagPill>)}</div>{m.linked_story_id&&stories.some(s=>s.id===m.linked_story_id)&&<span className="moment-linked-story"><BookOpen size={13}/> Связана с главой</span>}</div>{canEdit&&<div className="moment-card-actions"><IconButton title="Редактировать момент" onClick={()=>onEdit(m)}><Pencil size={15}/></IconButton><IconButton title="Удалить момент" onClick={()=>onDelete(m)}><Trash2 size={15}/></IconButton></div>}</article>})}</div>:<EmptyState icon={Camera} title={moments.length?'Ничего не найдено':'Первый момент ждёт тебя'} text={moments.length?'Измени фильтры или попробуй другой запрос.':'Сохрани маленькую сцену из жизни династии — даже если она занимает всего пару предложений.'} action={canEdit?onCreate:undefined} actionLabel="Добавить первый момент"/>}</div>;
+ {filtered.length?<div className="moment-grid archive-timeline" role="list" aria-label="Хронология моментов">{filtered.map(m=>{const cover=m.cover_url||safeArray(m.images).find(p=>p.url)?.url,names=safeArray(m.character_ids).map(id=>characters.find(c=>c.id===id)?.name).filter(Boolean);return <div className="archive-timeline-entry" role="listitem" key={m.id}><article className="moment-card"><button className="moment-card-cover" onClick={()=>onOpen(m)}>{cover?<img src={cover} alt="" loading="lazy"/>:<span className="moment-cover-placeholder"><Camera size={28}/><i>✧</i></span>}<span className="moment-card-date">{m.event_date?new Date(m.event_date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}):'Без даты'}</span></button><div className="moment-card-copy"><div className="moment-card-meta"><span>{names.length?names.join(' · '):'Без персонажей'}</span><small>{safeArray(m.images).length} фото</small></div><button className="moment-card-title" onClick={()=>onOpen(m)}><h3>{m.title||'Без названия'}</h3></button><p>{m.description||m.content||'Этот момент пока хранит свои детали при себе…'}</p><div className="moment-card-tags">{safeArray(m.tags).slice(0,3).map(t=><TagPill key={t}>{t}</TagPill>)}</div>{m.linked_story_id&&stories.some(s=>s.id===m.linked_story_id)&&<span className="moment-linked-story"><BookOpen size={13}/> Связана с главой</span>}</div>{canEdit&&<div className="moment-card-actions"><IconButton title="Редактировать момент" onClick={()=>onEdit(m)}><Pencil size={15}/></IconButton><IconButton title="Удалить момент" onClick={()=>onDelete(m)}><Trash2 size={15}/></IconButton></div>}</article></div>})}</div>:<EmptyState icon={Camera} title={moments.length?'Ничего не найдено':'Первый момент ждёт тебя'} text={moments.length?'Измени фильтры или попробуй другой запрос.':'Сохрани маленькую сцену из жизни династии — даже если она занимает всего пару предложений.'} action={canEdit?onCreate:undefined} actionLabel="Добавить первый момент"/>}</div>;
 }
 function MomentModal({record,characters,stories,onClose,onSave,uploadImage,notify}) {
  const draftKey=`ssu-moment-draft-${record?.id||'new'}`,[form,setForm]=useState(()=>({...blankMoment(),...(record||{}),character_ids:safeArray(record?.character_ids),tags:safeArray(record?.tags),images:safeArray(record?.images)})),[busyImage,setBusyImage]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState(''),[draftStatus,setDraftStatus]=useState('Черновик будет сохраняться автоматически');
