@@ -1,0 +1,76 @@
+.hero-card:has(.felt-mascot) {
+  justify-content: space-between;
+  gap: clamp(12px, 3vw, 42px);
+}
+
+.felt-mascot {
+  display: block;
+  position: relative;
+  z-index: 3;
+  flex: 0 1 36%;
+  width: min(36%, 320px);
+  aspect-ratio: 1.53;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  perspective: 650px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.felt-mascot:focus-visible {
+  outline: 2px solid #924262;
+  outline-offset: 6px;
+}
+
+.felt-mascot-surface,
+.felt-mascot-idle {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.felt-mascot-idle {
+  animation: felt-mascot-sway 5.2s ease-in-out infinite;
+}
+
+.felt-mascot img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 118%;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 8px 8px #774b3d30);
+  user-select: none;
+}
+
+@keyframes felt-mascot-sway {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+
+@media (max-width: 700px) {
+  html .hero-card:has(.felt-mascot) {
+    min-height: 0;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 24px;
+  }
+
+  .felt-mascot {
+    flex: none;
+    align-self: center;
+    width: min(72%, 228px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .felt-mascot-idle { animation: none; }
+  .felt-mascot-surface { transform: none !important; }
+  .felt-mascot:active { background: #e9c5d44f; }
+}

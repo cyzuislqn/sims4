@@ -9,6 +9,7 @@ import {
   CalendarDays, Sparkles,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './supabase.js';
+import FeltMascot from './FeltMascot.jsx';
 import ChapterCarousel from './ChapterCarousel.jsx';
 import { LIFE_FIRSTS, readLifeFirst, hasLifeFirst } from './characterMilestones.js';
 
@@ -648,7 +649,7 @@ function HomePage({ data, characters, stories, ideas, setSection, openStory, ope
     <section className="hero-card">
       <div className="hero-background-shapes"><span className="hero-orb orb-one"/><span className="hero-orb orb-two"/><span className="hero-line line-one"/><span className="hero-line line-two"/></div>
       <div className="hero-copy"><h1>Каждая жизнь —<br /><em>целая вселенная.</em></h1><p>Собирай судьбы, береги воспоминания и пиши историю, которая будет жить поколениями.</p><div className="hero-buttons"><Button icon={BookOpen} onClick={() => setSection('stories')}>Читать истории</Button><Button variant="white" icon={Plus} onClick={createCharacter}>Создать персонажа</Button></div></div>
-      <div className="hero-art" aria-hidden="true"><div className="hero-window"><div className="window-sky"><span className="sun-dot"/><span className="cloudlet cloudlet-a"/><span className="cloudlet cloudlet-b"/><div className="window-hill hill-back"/><div className="window-hill hill-front"/></div><div className="window-cross-v"/><div className="window-cross-h"/><div className="flower-pot"><span>✿</span><div /></div></div><div className="hero-cat">ฅ^•ﻌ•^ฅ</div></div>
+      <FeltMascot />
     </section>
     <div className="stats-row">
       <div className="stat-card"><span className="stat-icon stat-pink"><Users size={19}/></span><div><strong>{characters.length.toString().padStart(2,'0')}</strong><small>персонажа</small></div><span className="stat-spark">✧</span></div>
