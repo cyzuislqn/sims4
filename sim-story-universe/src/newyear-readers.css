@@ -871,3 +871,98 @@ html .moment-reader-modal .reader-edit-bottom {
   html .moment-reader-stage { flex-basis: 100%; }
   html .moment-reader-endmark { font-size: 10px; letter-spacing: .3px; }
 }
+
+
+/* Character dossier — editorial reading layout */
+html .character-detail {
+  --dossier-ink: #503c48;
+  --dossier-muted: #79586b;
+  grid-template-columns: minmax(190px, 250px) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 36px);
+  padding: clamp(8px, 1.6vw, 20px);
+  font-family: 'Montserrat', sans-serif;
+  color: var(--dossier-ink);
+}
+html .character-detail .detail-main-column { gap: 20px; }
+html .character-detail .detail-section {
+  background: rgba(255,255,255,.72) !important;
+  border: 1px solid #e8d2df !important;
+  border-radius: 20px;
+  padding: clamp(18px, 2.6vw, 30px);
+  box-shadow: 0 5px 22px rgba(111,63,90,.045);
+  overflow-wrap: anywhere;
+}
+html .character-detail .detail-section .eyebrow {
+  font-size: 10px; letter-spacing: .14em; color: #935471 !important;
+}
+html .character-detail .detail-section h3 {
+  font-size: clamp(23px, 2.4vw, 30px); line-height: 1.2;
+  color: #684358 !important; margin: 10px 0 18px;
+}
+html .character-detail .detail-lead,
+html .character-detail .detail-prose,
+html .character-detail .detail-section > p,
+html .character-detail .detail-secret-card p,
+html .character-detail .life-firsts-description {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 16px !important; line-height: 1.85 !important;
+  font-weight: 400; color: var(--dossier-ink) !important;
+  overflow-wrap: anywhere; white-space: pre-wrap;
+}
+html .character-detail .detail-lead {
+  background: rgba(245,222,235,.48); border-left: 3px solid #c78da9;
+  border-radius: 0 12px 12px 0; padding: 16px 18px; margin-bottom: 18px;
+}
+html .character-detail .detail-info-row {
+  grid-template-columns: 1fr; gap: 7px; padding: 15px 17px;
+  background: rgba(249,233,241,.55); border: 1px solid #eddae5;
+  border-radius: 12px; margin-top: 10px;
+}
+html .character-detail .detail-info-row > span {
+  font: 650 11px/1.5 'Montserrat', sans-serif; letter-spacing: .07em;
+  text-transform: uppercase; color: #8d506d !important;
+}
+html .character-detail .detail-info-row > p {
+  font: 400 15px/1.75 'Montserrat', sans-serif !important;
+  color: var(--dossier-ink) !important; overflow-wrap: anywhere;
+}
+html .character-detail .detail-prose { max-width: 70ch; }
+html .character-detail .detail-portrait {
+  min-height: 270px; padding: 22px 10px; border-radius: 20px;
+}
+html .character-detail .detail-portrait .avatar-xxl {
+  width: min(185px, 100%); height: auto; aspect-ratio: 1;
+}
+html .character-detail .detail-mini-note {
+  padding: 18px; border-radius: 16px;
+  background: rgba(248,226,237,.68) !important;
+}
+html .character-detail .detail-mini-note p {
+  font: 500 14px/1.8 'Montserrat', sans-serif !important;
+  color: #69485b !important; overflow-wrap: anywhere;
+}
+html .character-detail .life-firsts-event { padding: 17px; border-radius: 15px; }
+html .character-detail .life-firsts-event-body > b { font-size: 19px; }
+html .character-detail .life-firsts-event-body small { font-size: 13px; color: #79586b !important; }
+html .character-detail .detail-secret-card { padding: 20px; border-radius: 16px; }
+@keyframes dossier-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html .character-detail .detail-main-column > * {
+    animation: dossier-enter .38s cubic-bezier(.2,.7,.3,1) both;
+  }
+  html .character-detail .detail-main-column > :nth-child(2) { animation-delay: .05s; }
+  html .character-detail .detail-main-column > :nth-child(3) { animation-delay: .10s; }
+  html .character-detail .detail-portrait-column { animation: dossier-enter .38s ease both; }
+}
+@media (max-width: 760px) {
+  html .character-detail { grid-template-columns: minmax(0,1fr); padding: 4px; gap: 16px; }
+  html .character-detail .detail-portrait-column { display: flex; flex-direction: column; }
+  html .character-detail .detail-portrait { min-height: 205px; }
+  html .character-detail .detail-portrait .avatar-xxl { width: 140px; height: 140px; }
+  html .character-detail .detail-section { padding: 17px; border-radius: 16px; }
+  html .character-detail .detail-grid-two { grid-template-columns: minmax(0,1fr); }
+  html .character-detail .detail-prose { font-size: 15px !important; }
+}
