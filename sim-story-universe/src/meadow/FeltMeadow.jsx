@@ -1,14 +1,14 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import './meadow.css';
 
-const World = lazy(() => import('./World.jsx'));
+const World = lazy(() => import('./TextileWorld.jsx'));
 
 class SceneBoundary extends React.Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
     return this.state.failed
-      ? <button className="meadow-retry" onClick={() => this.setState({ failed: false })}>Открыть 3D-поляну ещё раз</button>
+      ? <button className="meadow-retry" onClick={() => this.setState({ failed: false })}>Открыть поляну ещё раз</button>
       : this.props.children;
   }
 }
