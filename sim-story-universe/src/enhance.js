@@ -8,7 +8,6 @@ const REVEAL_SELECTOR = [
 ].join(',');
 
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const finePointer = window.matchMedia?.('(pointer: fine)').matches;
 
 // ---------- Появление карточек при прокрутке ----------
 function setupReveal() {
@@ -62,48 +61,11 @@ function setupProgress() {
   update();
 }
 
-// ---------- Звёздный след за курсором (только мышь) ----------
-function setupSparkles() {
-  if (reduceMotion || !finePointer) return;
-  const glyphs = ['❄', '✦', '✧', '❅', '·'];
-  const colors = ['#c66b94', '#e1a7c4', '#ba9bc9', '#e9bbd1', '#c99b62'];
-  let last = 0;
-  let alive = 0;
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType && e.pointerType !== 'mouse') return;
-    const t = performance.now();
-    if (t - last < 55 || alive > 22) return;
-    last = t;
-    const el = document.createElement('span');
-    el.className = 'ssu-spark';
-    el.textContent = glyphs[(Math.random() * glyphs.length) | 0];
-    el.style.left = `${e.clientX}px`;
-    el.style.top = `${e.clientY}px`;
-    el.style.color = colors[(Math.random() * colors.length) | 0];
-    el.style.fontSize = `${9 + Math.random() * 9}px`;
-    el.style.setProperty('--dx', `${(Math.random() - 0.5) * 46}px`);
-    el.style.setProperty('--dy', `${14 + Math.random() * 30}px`);
-    el.style.setProperty('--rot', `${(Math.random() - 0.5) * 120}deg`);
-    document.body.appendChild(el);
-    alive += 1;
-    setTimeout(() => { el.remove(); alive -= 1; }, 1000);
-  }, { passive: true });
-}
-
-// ---------- Ночная тема ----------
-function setupTheme() {
-  // The fixed winter palette stays pink even when the device uses dark mode.
-  // No saved preference is changed; the normal theme toggle can return after the season.
-  document.documentElement.setAttribute('data-theme', 'holiday');
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', '#fff1f8');
-}
 
 export function initEnhancements() {
   if (typeof document === 'undefined') return;
-  setupTheme();
+  document.documentElement.dataset.theme = 'album';
   setupProgress();
-  setupSparkles();
   setupReveal();
   setupHeroParticles();
 }

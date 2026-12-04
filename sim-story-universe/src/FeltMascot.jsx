@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import puppy from './assets/felt-puppy.png';
+import puppy from './assets/felt-puppy.webp';
 import './felt-mascot.css';
 
 export default function FeltMascot() {
@@ -43,7 +43,7 @@ export default function FeltMascot() {
       const rect = button.current.getBoundingClientRect();
       const clamp = value => Math.max(-1, Math.min(1, value));
       axes[0].target = -12 * clamp((event.clientY - rect.top - rect.height / 2) / Math.max(140, window.innerHeight * .42));
-      axes[1].target = 18 * clamp((event.clientX - rect.left - rect.width / 2) / Math.max(180, window.innerWidth * .42));
+      axes[1].target = 13 * clamp((event.clientX - rect.left - rect.width / 2) / Math.max(180, window.innerWidth * .42));
       start();
     }
 
