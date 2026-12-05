@@ -192,7 +192,7 @@ html .breadcrumb,
 html .breadcrumb span { color: #aa8b9b !important; }
 html .eyebrow { color: #b96386 !important; letter-spacing: 1.7px; }
 html .page-header h1 { color: #6d4059 !important; }
-html .page-header h1 span { color: #d78eaf !important; }
+html .page-header h1 > .heading-star { color: #d78eaf !important; }
 html .page-header p { color: #967686 !important; }
 html .section-title h2,
 html .section-title h3 { color: #765168 !important; }

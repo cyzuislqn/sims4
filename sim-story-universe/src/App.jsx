@@ -1,3 +1,4 @@
+import TextileHeading from './TextileHeading.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen, Camera, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Cloud,
@@ -587,7 +588,7 @@ setData(prev => ({
     <aside ref={menuPanel} aria-label="Меню архива" className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
       <div className="brand-lockup"><button className="album-brand" aria-label="Sim Story Universe · На главную" onClick={() => changeSection('home')}>
         <div className="brand-mark"><Sparkles size={22} /><span>♡</span></div>
-        <div className="brand-name">sim story <strong>universe</strong></div></button>
+        <TextileHeading>sim story universe</TextileHeading></button>
         <IconButton title="Закрыть меню" className="sidebar-close" onClick={() => setMobileMenu(false)}><X size={18} /></IconButton>
       </div>
       <div className="sidebar-season"><div className="season-label"><span className="season-dot" /> ТВОЯ ВСЕЛЕННАЯ</div><p>Сезон <b>01</b> · Поколение {canEdit && currentChapter ? <input className="season-generation-input" aria-label="Номер поколения" type="number" min="1" defaultValue={currentChapter.generation || 1} key={`${currentChapter.id}-${currentChapter.generation}`} onClick={e => e.stopPropagation()} onBlur={async e => { const generation = Math.max(1, Number(e.target.value) || 1); if (generation !== Number(currentChapter.generation || 1)) { try { await saveRecord('chapters', { ...currentChapter, generation }); } catch (error) { notify(error.message || 'Не удалось сохранить поколение', 'error'); } } }} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} /> : <b>{String(currentChapter?.generation || 1).padStart(2, '0')}</b>}</p><div className="season-progress"><span /></div>{(() => { const latestPublished = stories.filter(story => story.published).slice().sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0]; return latestPublished ? <button className="sidebar-latest-story" onClick={() => setStoryOpen(latestPublished)} title={`Открыть последнюю опубликованную историю: ${latestPublished.title}`}><BookOpen size={13}/><span>Последняя история</span><b>{latestPublished.title}</b><ArrowUpRight size={13}/></button> : <small>{currentChapter?.title || 'История только начинается'}</small>; })()}</div>
@@ -639,7 +640,7 @@ setData(prev => ({
 }
 
 function PageHeader({ kicker, title, description, action, actionLabel, actionIcon: ActionIcon = Plus, icon: Icon = Sparkles, children }) {
-  return <div className="page-header"><div className="page-header-copy"><div className="eyebrow"><Icon size={14} /> {kicker}</div><h1>{title} <span>✧</span></h1>{description && <p>{description}</p>}{children}</div>{action && <Button icon={ActionIcon} onClick={action}>{actionLabel || 'Добавить'}</Button>}</div>;
+  return <div className="page-header"><div className="page-header-copy"><div className="eyebrow"><Icon size={14} /> {kicker}</div><h1><TextileHeading>{title}</TextileHeading> <span className="heading-star" aria-hidden="true">✧</span></h1>{description && <p>{description}</p>}{children}</div>{action && <Button icon={ActionIcon} onClick={action}>{actionLabel || 'Добавить'}</Button>}</div>;
 }
 function SectionTitle({ children, aside }) { return <div className="section-title"><h2>{children}</h2>{aside}</div>; }
 

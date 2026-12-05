@@ -103,7 +103,7 @@ button:disabled { opacity: .48; cursor: not-allowed; }
 .page-header-copy { max-width: 760px; }
 .eyebrow { display: flex; align-items: center; gap: 7px; color: #b08094; font-size: 9px; font-weight: 700; letter-spacing: 1.45px; text-transform: uppercase; }
 .page-header h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(29px, 2.65vw, 42px); line-height: 1.12; letter-spacing: -.8px; color: #684e5a; margin: 12px 0 10px; }
-.page-header h1 span { color: #dba8bb; font-size: .8em; }
+.page-header h1 > .heading-star { color: #dba8bb; font-size: .8em; }
 .page-header p { color: #9b8791; font-size: 12px; line-height: 1.6; margin: 0; max-width: 650px; }
 .btn { min-height: 40px; border: 1px solid transparent; border-radius: 11px; padding: 0 15px; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
 .btn:hover:not(:disabled) { transform: translateY(-1px); }
