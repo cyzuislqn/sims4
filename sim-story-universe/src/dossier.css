@@ -174,3 +174,13 @@ html .ds-book .album-viewer>img{flex:1;min-height:0;max-height:none;width:100%;o
 .ds-art-rain {background-image:url('./assets/appliques/rain.webp')}
 .ds-art-letter {background-image:url('./assets/appliques/letter.webp')}
 .ds-art-locket {background-image:url('./assets/appliques/locket.webp')}
+
+.ds-records { margin: 18px 0; }
+.ds-records h3 { margin: 0 0 8px; color: #684b44; font: 600 19px/1.3 Georgia, serif; }
+.ds-record-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 185px),1fr)); gap: 6px; }
+.ds-record-grid button {
+  min-width: 0; min-height: 42px; padding: 7px 12px; border: 1px dashed #c8aa9e;
+  border-radius: 5px 10px; background: #fff8ef; color: #654941;
+  text-align: left; font: inherit; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.ds-record-grid button:is(:hover,:focus-visible) { background: #f4e3df; border-color: #996b70; }

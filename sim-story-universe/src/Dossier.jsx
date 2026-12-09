@@ -47,6 +47,18 @@ function PersonPatch({person,onSelect,caption='Связанный персона
  {person.portrait_url?<img src={person.portrait_url} alt=""/>:<span aria-hidden="true">{person.name?.slice(0,1)}</span>}
  <span><small>{caption}</small><strong>{person.name}</strong></span><b aria-hidden="true">→</b></button>;
 }
+function RecordCards({title, records, onOpen}) {
+ if (!records.length) return null;
+ return <section className="ds-records">
+   <h3>{title}</h3>
+   <div className="ds-record-grid">
+     {records.map(record => <button type="button" key={record.id} onClick={() => onOpen(record)}>
+       {record.title}
+     </button>)}
+   </div>
+ </section>;
+}
+
 function Memory({title,when,text,kind='locket',children}){
  return <article className="ds-keepsake" data-fabric={kind}><Heading title={title} kind={kind}/>
  {when&&<small>{when}</small>}<Excerpt text={text} label="Раскрыть воспоминание"/>{children}</article>;
@@ -126,12 +138,11 @@ export default function Dossier({c,characters,relationships,stories,moments,canE
  return <details key={id} data-stage={id} data-future={current>=0&&i>current} data-current={i===current}><summary><img src={art['./assets/stages/'+id+'.webp']} alt=""/><span><b>{label}</b>{i===current&&<em className="ds-now">Сейчас</em>}<small>{[current<0?'':i===current?'Текущий этап':i<current?'Пройденный этап':'Будущий этап',period.summary||(!period.bio?'Без биографии':'')].filter(Boolean).join(' · ')}</small>{period.bio&&!period.summary&&<span className="ds-stage-preview">{period.bio}</span>}</span></summary>
  <div className="ds-inner">{period.status&&chips([period.status])}{period.title&&<h4>{period.title}</h4>}<p>{[period.start,period.end].filter(Boolean).join(' — ')}</p><Excerpt text={period.bio}/><Note title="Важные события" text={period.events}/><Note title="Заметки" text={period.notes}/>
  {memories.filter(e=>e.stage===id).map(memoryCard)}{pictures.length>0&&<Photos photos={pictures} stories={stories} onStory={onOpenStory}/>}
- {events.map(m=><button className="ds-link" key={m.id} onClick={()=>onOpenMoment(m)}>{m.title}</button>)}
- {stories.filter(s=>ids.has(s.id)).map(s=><button className="ds-story" key={s.id} onClick={()=>onOpenStory(s)}>{s.cover_url&&<img src={s.cover_url} alt=""/>}<span>{s.title}<small>{s.subtitle}</small></span> →</button>)}
+ <RecordCards title="Моменты" records={events} onOpen={onOpenMoment}/>
+ <RecordCards title="Связанные истории" records={stories.filter(s=>ids.has(s.id))} onOpen={onOpenStory}/>
  {!Object.values(period).some(Boolean)&&!pictures.length&&!events.length&&!memories.some(e=>e.stage===id)&&<p>Записей пока нет.</p>}</div></details>})}</div>
 
- {relatedStories.length>0&&<section className="ds-note"><h3>Истории с участием персонажа</h3>{relatedStories.map(s=><button className="ds-story" key={s.id} onClick={()=>onOpenStory(s)}>{s.cover_url&&<img src={s.cover_url} alt=""/>}<span>{s.title}<small>{s.subtitle}</small></span> →</button>)}</section>}
- {(LIFE_FIRSTS.some(({key})=>hasLifeFirst(readLifeFirst(c,key)))||linked.length>0||memories.some(e=>!e.stage))&&
+ {(LIFE_FIRSTS.some(({key})=>hasLifeFirst(readLifeFirst(c,key)))||memories.some(e=>!e.stage))&&
  <section className="ds-keepsakes"><h3>Ключевые события</h3>
  {LIFE_FIRSTS.map(({key,label})=>{
    const f=readLifeFirst(c,key);
@@ -142,12 +153,10 @@ export default function Dossier({c,characters,relationships,stories,moments,canE
    </Memory>;
  })}
  {memories.filter(e=>!e.stage).map(memoryCard)}
- {linked.map(m=><Memory key={m.id} title={m.title} when={[m.event_date,m.age_stage].filter(Boolean).join(' · ')} text={m.description} kind="locket">
-   {m.cover_url&&<img className="ds-memory-photo" src={m.cover_url} alt="" loading="lazy"/>}
-   {characters.filter(person=>person.id!==c.id&&m.character_ids.includes(person.id)).map(person=><PersonPatch key={person.id} person={person} onSelect={onSelect}/>)}
-   <button className="ds-link" onClick={()=>onOpenMoment(m)}>Открыть момент →</button>
-   {relatedStories.filter(story=>story.id===m.linked_story_id).map(story=><button key={story.id} className="ds-link" onClick={()=>onOpenStory(story)}>{story.title} →</button>)}
- </Memory>)}</section>}</>}
+ </section>}
+ <RecordCards title="Моменты персонажа" records={linked} onOpen={onOpenMoment}/>
+ <RecordCards title="Связанные истории" records={relatedStories} onOpen={onOpenStory}/>
+ </>}
  {tab===2&&<><label className="ds-filter">Связи <select value={filter} onChange={e=>setFilter(e.target.value)}>{['Все',...new Set(links.map(r=>category(r.type)))].map(v=><option key={v}>{v}</option>)}</select></label>
  {links.filter(r=>filter==='Все'||category(r.type)===filter).map(r=>{const other=characters.find(v=>v.id===(r.from_character===c.id?r.to_character:r.from_character));return <section className="ds-note ds-relationship" key={r.id}>{other?<PersonPatch person={other} onSelect={onSelect} caption={[relationLabel(r,c.id,characters),r.status].filter(Boolean).join(' · ')}/>:<h3>Персонаж удалён</h3>}<Excerpt text={r.description} label="Подробнее об отношениях"/><details className="ds-rel-details"><summary>Подробнее о связи</summary><Facts entries={scales.map(scale=>[scale.label,r[scale.key]!=null?String(r[scale.key])+' / 100':null])}/>{chips(r.tags||[])}{other&&linked.filter(m=>m.character_ids.includes(other.id)).map(m=><button key={m.id} className="ds-link" onClick={()=>onOpenMoment(m)}>{m.title}</button>)}</details>{canEdit&&<button className="ds-link" onClick={()=>onRelationship(r)}>Изменить связь</button>}</section>})}
  {!links.length&&<p>Связей пока нет.</p>}{canEdit&&<button className="ds-link" onClick={()=>onRelationship({from_character:c.id})}>Добавить связь</button>}</>}
