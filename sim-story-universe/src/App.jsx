@@ -1024,7 +1024,7 @@ function MomentReader({moment,characters,stories,canEdit,onEdit,onClose,onOpenSt
  const cover=moment.cover_url||photos[0]?.url;
  return <Modal title={moment.title||'Момент'} subtitle={moment.event_date?eventDate:'Из хроники династии'} onClose={onClose} wide className="moment-reader-modal">
   <article className="moment-reader">
-   <div className="moment-reader-topline"><span><Sparkles size={14}/> SIM STORY UNIVERSE / МОМЕНТЫ</span><span>{eventDate}</span></div>
+   <div className="moment-constellation" aria-hidden="true"><i/><i/><i/></div>
    {cover&&<figure className="moment-reader-hero"><img className="moment-reader-cover" src={cover} alt={moment.title||'Фотография момента'} decoding="async"/><figcaption><span>✧</span> Мгновение, которое осталось в истории <span>✧</span></figcaption></figure>}
    <div className="moment-reader-article">
     {moment.description&&<div className="moment-reader-intro"><span className="moment-reader-ornament">✧</span><p className="moment-reader-description">{moment.description}</p></div>}

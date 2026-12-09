@@ -1,0 +1,49 @@
+@font-face {
+ font-family:"Moment Montserrat";font-display:swap;font-weight:100 900;
+ src:url("./assets/montserrat/cyrillic.woff2") format("woff2");
+ unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+ font-family:"Moment Montserrat";font-display:swap;font-weight:100 900;
+ src:url("./assets/montserrat/latin.woff2") format("woff2");
+ unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122;
+}
+html .modal-backdrop:has(>.moment-reader-modal){padding:0!important;align-items:stretch}
+html .modal-panel.moment-reader-modal{
+ width:100%!important;max-width:none!important;height:100dvh;max-height:100dvh!important;
+ border:0!important;border-radius:0!important;display:flex;flex-direction:column;
+}
+html .moment-reader-modal.moment-reader-modal :is(p,h2,h3,strong,small,span,button,div,figcaption,b),
+html .moments-page .moment-card :is(h3,p,button,span,small){
+ font-family:"Moment Montserrat",Montserrat,sans-serif!important;
+}
+html .moment-reader-modal .modal-head{
+ flex:none;align-items:flex-start;padding:clamp(14px,2.4vw,36px) clamp(18px,7vw,120px);
+ background:var(--linen),#f3d9d5!important;border-bottom:1px dashed #bb9387;
+}
+html .moment-reader-modal .modal-head h2{max-height:20dvh;overflow:auto;line-height:1.16;font-size:clamp(23px,3.8vw,52px)}
+html .moment-reader-modal .modal-body{min-height:0;flex:1;overflow:auto;background:var(--linen),var(--cotton)!important}
+html .moment-reader-modal .moment-reader{min-height:100%;padding:0 clamp(10px,4vw,60px) 36px;background:transparent}
+.moment-constellation{position:relative;width:min(100%,850px);height:clamp(54px,7vw,88px);margin:auto;pointer-events:none}
+.moment-constellation i,.moment-card-cover::after{
+ background:url("./assets/moment-star.webp") center/contain no-repeat;pointer-events:none;
+}
+.moment-constellation i{position:absolute;bottom:8px;left:2%;width:55px;aspect-ratio:1;rotate:-13deg}
+.moment-constellation i:nth-child(2){left:10%;width:24px;bottom:29%;rotate:17deg}
+.moment-constellation i:nth-child(3){left:auto;right:4%;width:35px;bottom:12%;rotate:11deg}
+html .moment-card-cover{position:relative}
+html .moment-card-cover::after{content:"";position:absolute;right:12px;bottom:10px;width:34px;height:34px;rotate:11deg}
+html .moment-reader-modal .moment-reader-article{
+ border-radius:20px;outline:1px dashed #dbc4ad;outline-offset:-7px;
+ box-shadow:0 3px 14px #80614218;padding:clamp(24px,5vw,58px) clamp(19px,5vw,68px);
+}
+html .moment-reader-modal .moment-reader-hero{max-width:850px;margin:0 auto 18px}
+html .moment-reader-modal .moment-reader-intro{background:var(--linen),#f7e8e4;border:1px dashed #cda899}
+html .moment-reader-modal .moment-reader-text p{line-height:1.85!important;margin-bottom:1.25em}
+@media(prefers-reduced-motion:no-preference){
+ .moment-constellation i{animation:moment-star-sway 3.8s ease-in-out infinite alternate}
+ .moment-constellation i:nth-child(2){animation-delay:-2.3s}
+ .moment-constellation i:nth-child(3){animation-delay:-1s}
+ @keyframes moment-star-sway{to{transform:translateY(-4px) rotate(7deg)}}
+}
+@media(max-width:600px){.moment-constellation i:first-child{width:37px}.moment-constellation i:nth-child(2){left:16%;width:17px}}
