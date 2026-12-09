@@ -329,3 +329,6 @@ grant usage on schema storage to anon, authenticated;
 grant select on storage.objects to anon, authenticated;
 grant insert, update, delete on storage.objects to authenticated;
 
+alter table public.characters
+  add column if not exists dossier jsonb not null default '{}'::jsonb;
+
