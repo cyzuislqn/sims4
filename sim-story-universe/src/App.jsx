@@ -1,3 +1,5 @@
+import StoryJournal from './StoryJournal.jsx';
+import {editorHtml, editorBlocks, storyBlocks, colors, styles as journalStyles, themes as journalThemes, safeLink} from './journalFormat.js';
 import Dossier, { DossierFields } from './Dossier.jsx';
 import TextileHeading from './TextileHeading.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -625,7 +627,7 @@ setData(prev => ({
 
     {modal?.type === 'character' && <CharacterModal record={editing} onClose={() => { setModal(null); setEditing(null); }} onSave={saveCharacter} characters={characters} stories={stories} uploadImage={uploadImage} deleteStoredImage={deleteStoredImage} onDelete={() => setModal({ type: 'confirmDelete', table: 'characters', record: editing, title: editing?.name })} notify={notify} />}
     {modal?.type === 'moment' && <MomentModal record={editing} characters={characters} stories={stories} onClose={() => { setModal(null); setEditing(null); }} onSave={async f => { await saveRecord('moments', f); setModal(null); setEditing(null); }} uploadImage={uploadImage} notify={notify} />}
-     {modal?.type === 'story' && <StoryModal record={editing} chapters={chapters} onClose={() => { setModal(null); setEditing(null); }} onSave={async f => { await saveRecord('stories', f); setModal(null); setEditing(null); }} uploadImage={uploadImage} deleteStoredImage={deleteStoredImage} notify={notify} />}
+     {modal?.type === 'story' && <StoryModal characters={characters} record={editing} chapters={chapters} onClose={() => { setModal(null); setEditing(null); }} onSave={async f => { await saveRecord('stories', f); setModal(null); setEditing(null); }} uploadImage={uploadImage} deleteStoredImage={deleteStoredImage} notify={notify} />}
     {modal?.type === 'chapter' && <ChapterModal record={editing} chapters={chapters} onClose={() => { setModal(null); setEditing(null); }} onSave={saveChapter} />}
     {modal?.type === 'idea' && <IdeaModal record={editing} onClose={() => { setModal(null); setEditing(null); }} onSave={async f => { await saveRecord('ideas', f); setModal(null); setEditing(null); }} />}
     {modal?.type === 'relationship' && <RelationshipModal record={editing} characters={characters} onClose={() => { setModal(null); setEditing(null); }} onSave={saveRelationship} />}
@@ -635,7 +637,7 @@ setData(prev => ({
     {modal?.type === 'confirmDelete' && <Modal title="Удалить запись?" subtitle="Это действие нельзя отменить автоматически." onClose={() => setModal(null)}><div className="confirm-delete"><div className="confirm-icon"><Trash2 size={22} /></div><p>Ты точно хочешь удалить <b>{modal.title}</b>?</p><small>{modal.table === 'characters' ? 'Связи этого персонажа и его позиция на древе тоже будут удалены.' : 'Запись будет удалена из архива.'}</small><div className="modal-actions"><Button variant="soft" onClick={() => setModal(null)}>Оставить</Button><Button variant="danger" icon={Trash2} onClick={async () => { try { await deleteRecord(modal.table, modal.record.id); setModal(null); } catch (e) { notify(e.message, 'error'); } }}>Удалить навсегда</Button></div></div></Modal>}
     {viewCharacter && <CharacterDetail onOpenStory={setStoryOpen} onRelationship={r=>{setViewCharacter(null);startEdit('relationship',r);}} character={characters.find(c => c.id === viewCharacter.id) || viewCharacter} relationships={relationships} characters={characters} stories={stories} moments={moments} canEdit={canEdit} onEdit={c => { setViewCharacter(null); startEdit('character', c); }} onClose={() => setViewCharacter(null)} onSelect={setViewCharacter} onOpenMoment={setMomentOpen} />}
      {momentOpen && <MomentReader moment={moments.find(m => m.id === momentOpen.id) || momentOpen} characters={characters} stories={stories} canEdit={canEdit} onEdit={m => { setMomentOpen(null); startEdit('moment', m); }} onClose={() => setMomentOpen(null)} onOpenStory={s => { setMomentOpen(null); setStoryOpen(s); }} />}
-    {storyOpen && <StoryReader story={stories.find(s => s.id === storyOpen.id) || storyOpen} canEdit={canEdit} onEdit={s => { setStoryOpen(null); startEdit('story', s); }} onClose={() => setStoryOpen(null)} />}
+    {storyOpen && <StoryReader key={storyOpen.id} stories={stories.filter(s=>canEdit||s.published)} chapters={chapters} moments={moments} characters={characters} onStory={setStoryOpen} onBack={()=>{setStoryOpen(null);changeSection('stories')}} onPerson={c=>{setStoryOpen(null);changeSection('characters');setViewCharacter(c)}} story={stories.find(s => s.id === storyOpen.id) || storyOpen} canEdit={canEdit} onEdit={s => { setStoryOpen(null); startEdit('story', s); }} onClose={() => setStoryOpen(null)} />}
     {toast && <div className={`toast toast-${toast.kind}`}><span>{toast.kind === 'error' ? <CircleHelp size={17} /> : <CheckCircle2 size={17} />}</span>{toast.message}<button onClick={() => setToast(null)}><X size={15} /></button></div>}
   </div>{activeSection === 'home' && <><FeltMeadow/>{colophon}</>}</>;
 }
@@ -1128,21 +1130,18 @@ async function deleteStoryDraft(key) {
   }
 }
 
-function StoryModal({ record, chapters = [], onClose, onSave, uploadImage, deleteStoredImage, notify }) {
-  const initialBlocks = record && safeArray(record.blocks).length ? record.blocks : record?.content ? record.content.split(/\n\s*\n/).filter(Boolean).map(text => ({ type: 'paragraph', text })) : [{ type: 'paragraph', text: '' }];
+function StoryModal({ record, characters=[], chapters = [], onClose, onSave, uploadImage, deleteStoredImage, notify }) {
+  const initialBlocks = storyBlocks(record||{});
   const draftKey = 'ssu-story-draft-' + (record?.id || 'new');
   const [form, setForm] = useState(() => ({ ...blankStory(), ...(record || {}), cover_url: record?.cover_url || '', chapter_id: record?.chapter_id || chapters.find(chapter => chapter.is_current)?.id || null, tags: safeArray(record?.tags), blocks: initialBlocks }));
   const [draftReady, setDraftReady] = useState(false); const [draftRecovered, setDraftRecovered] = useState(false);
   const savedRef = useRef(false);
   const [saveBusy, setSaveBusy] = useState(false); const [busyImage, setBusyImage] = useState(false); const [error, setError] = useState(''); const [removedUrls, setRemovedUrls] = useState([]);
   const editorRef = useRef(null); const imageInputRef = useRef(null); const savedRangeRef = useRef(null); const editorInitializedRef = useRef(false);
-  const escapeHtml = value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const blocksToHtml = blocks => blocks.map(b => {
-    if (b.type === 'image' && b.url) return '<figure class="inline-story-image" data-url="' + escapeHtml(b.url) + '"><img src="' + escapeHtml(b.url) + '" alt="' + escapeHtml(b.alt || '') + '"><figcaption contenteditable="true" data-placeholder="Подпись к фотографии…">' + escapeHtml(b.caption || '') + '</figcaption><button type="button" class="inline-image-remove" contenteditable="false" data-remove-image="true" aria-label="Удалить фото">×</button></figure>';
-    if (b.type === 'heading') return '<h3>' + escapeHtml(b.text) + '</h3>';
-    if (b.type === 'quote') return '<blockquote>' + escapeHtml(b.text) + '</blockquote>';
-    return '<p>' + (escapeHtml(b.text).replace(/\n/g, '<br>') || '<br>') + '</p>';
-  }).join('') || '<p><br></p>';
+  const [preview,setPreview]=useState(false);
+  const [journal,setJournal]=useState(initialBlocks[0]?.journal||{});
+  const [tone,setTone]=useState('cream'),[speaker,setSpeaker]=useState('');
+  const setOption=(key,value)=>setJournal(old=>({...old,[key]:value}));
   useEffect(() => {
     let cancelled = false;
     const restoreDraft = async () => {
@@ -1151,10 +1150,10 @@ function StoryModal({ record, chapters = [], onClose, onSave, uploadImage, delet
       if (draft && draft.form && Array.isArray(draft.blocks) && (draft.form.id || !record)) {
         const restored = { ...blankStory(), ...(record || {}), ...draft.form, tags: safeArray(draft.form.tags), blocks: draft.blocks };
         setForm(restored);
-        if (editorRef.current) editorRef.current.innerHTML = blocksToHtml(draft.blocks);
-        setDraftRecovered(true);
+        if (editorRef.current) editorRef.current.innerHTML = editorHtml(draft.blocks);
+        setJournal(draft.blocks[0]?.journal||{});setDraftRecovered(true);
       } else if (editorRef.current) {
-        editorRef.current.innerHTML = blocksToHtml(initialBlocks);
+        editorRef.current.innerHTML = editorHtml(initialBlocks);
       }
       editorInitializedRef.current = true;
       setDraftReady(true);
@@ -1167,8 +1166,8 @@ function StoryModal({ record, chapters = [], onClose, onSave, uploadImage, delet
     const blocks = safeArray(form.blocks);
     const hasContent = Boolean(form.title || form.subtitle || form.quote || form.tags?.length || blocks.some(b => b.type === 'image' ? Boolean(b.url) : Boolean(b.text?.trim())));
     if (!hasContent) return;
-    writeStoryDraft(draftKey, { form, blocks, savedAt: Date.now() });
-  }, [form, draftReady]);
+    writeStoryDraft(draftKey, { form, blocks: blocks.map((b,i)=>i?b:{...b,journal}), savedAt: Date.now() });
+  }, [form, journal, draftReady]);
   const saveSelection = () => {
     const selection = window.getSelection();
     if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) savedRangeRef.current = selection.getRangeAt(0).cloneRange();
@@ -1267,73 +1266,61 @@ function StoryModal({ record, chapters = [], onClose, onSave, uploadImage, delet
     const figure = button.closest('figure');
     const url = figure?.dataset.url || figure?.querySelector('img')?.src;
     if (url) setRemovedUrls(prev => [...prev, url]);
-    figure?.remove(); saveSelection();
+    figure?.remove(); saveSelection(); sync();
   };
-  const readEditorBlocks = () => {
-    const root = editorRef.current;
-    if (!root) return form.blocks;
-    const output = [];
-    const readNode = node => {
-      if (node.nodeType !== Node.ELEMENT_NODE) return;
-      const el = node;
-      if (el.matches('figure.inline-story-image')) {
-        const img = el.querySelector('img'); const url = el.dataset.url || img?.getAttribute('src') || '';
-        if (url) output.push({ type: 'image', url, alt: img?.getAttribute('alt') || '', caption: el.querySelector('figcaption')?.innerText?.trim() || '' });
-        return;
-      }
-      if (el.matches('h1,h2,h3,h4')) { output.push({ type: 'heading', text: el.innerText.trim() }); return; }
-      if (el.matches('blockquote')) { output.push({ type: 'quote', text: el.innerText.trim() }); return; }
-      if (el.matches('p,div')) {
-        // A dropped image can be nested inside the paragraph where the cursor was.
-        // Walk the children in order so that the image is not lost when blocks are saved.
-        let text = '';
-        const flushText = () => {
-          const value = text.replace(/\u00a0/g, ' ').trim();
-          if (value) output.push({ type: 'paragraph', text: value });
-          text = '';
-        };
-        const readInline = child => {
-          if (child.nodeType === Node.TEXT_NODE) {
-            text += child.textContent || '';
-            return;
-          }
-          if (child.nodeType !== Node.ELEMENT_NODE) return;
-          if (child.matches('figure.inline-story-image')) {
-            flushText();
-            const img = child.querySelector('img');
-            const url = child.dataset.url || img?.getAttribute('src') || '';
-            if (url) output.push({ type: 'image', url, alt: img?.getAttribute('alt') || '', caption: child.querySelector('figcaption')?.innerText?.trim() || '' });
-            return;
-          }
-          if (child.matches('br')) {
-            text += '\n';
-            return;
-          }
-          Array.from(child.childNodes).forEach(readInline);
-        };
-        Array.from(el.childNodes).forEach(readInline);
-        flushText();
-        if (output.length === 0) output.push({ type: 'paragraph', text: '' });
-        return;
-      }
-      Array.from(el.childNodes).forEach(readNode);
-    };
-    Array.from(root.childNodes).forEach(readNode);
-    return output.length ? output : [{ type: 'paragraph', text: '' }];
+  const readEditorBlocks=()=>editorRef.current?editorBlocks(editorRef.current):form.blocks;
+  const sync=()=>setForm(old=>({...old,blocks:readEditorBlocks()}));
+  const activeBlock=()=>{
+    const root=editorRef.current;
+    let el=savedRangeRef.current?.startContainer;
+    if(el?.nodeType===3)el=el.parentElement;
+    if(!el||el===root||!root.contains(el))return root.lastElementChild;
+    while(el.parentElement!==root)el=el.parentElement;
+    return el;
   };
+  const styleBlock=kind=>{
+    let el=activeBlock();
+    if(kind==='divider'){
+      const divider=document.createElement('hr');divider.dataset.kind='divider';divider.dataset.tone=tone;
+      if(el)el.after(divider);else editorRef.current.append(divider);
+    }else{
+      if(!el||el.matches('figure,hr')){const paragraph=document.createElement('p');paragraph.append(document.createElement('br'));editorRef.current.append(paragraph);el=paragraph;}
+      const selection=savedRangeRef.current;
+      if(selection&&!selection.collapsed&&el.contains(selection.commonAncestorContainer)&&!el.querySelector('figure')){
+        // Preserve both sides of a selected passage, including their inline formatting.
+        const before=document.createRange(),after=document.createRange();
+        before.selectNodeContents(el);before.setEnd(selection.startContainer,selection.startOffset);
+        after.selectNodeContents(el);after.setStart(selection.endContainer,selection.endOffset);
+        const pieces=[before,selection,after].map(range=>{
+          const piece=el.cloneNode(false);piece.append(range.cloneContents());return piece;
+        });
+        el.replaceWith(...pieces.filter(piece=>piece.hasChildNodes()));
+        el=pieces[1];
+        const active=document.createRange();active.selectNodeContents(el);savedRangeRef.current=active;
+      }
+      el.dataset.kind=kind;el.dataset.tone=tone;el.dataset.person=speaker;
+    }
+    sync();
+  };
+  const moveBlock=direction=>{
+    const el=activeBlock();if(!el)return;
+    if(direction<0)el.previousElementSibling?.before(el);else el.nextElementSibling?.after(el);
+    sync();
+  };
+  const preparedBlocks=()=>readEditorBlocks().map((b,i)=>i?b:{...b,journal});
   const submit = async e => {
     e.preventDefault(); setSaveBusy(true); setError('');
     try {
-      const blocks = readEditorBlocks();
-      const content = blocks.filter(b => ['paragraph','heading','quote'].includes(b.type)).map(b => b.text || '').join('\n\n');
-      await onSave({ ...form, title: form.title.trim(), content, blocks, cover_url: form.cover_url && blocks.some(block => block.type === 'image' && block.url === form.cover_url) ? form.cover_url : '' });
+      const blocks = preparedBlocks();
+      const content = blocks.filter(b => b.text).map(b => b.text || '').join('\n\n');
+      await onSave({ ...form, title: form.title.trim(), content, blocks, cover_url: removedUrls.includes(form.cover_url)&&!blocks.some(b=>b.url===form.cover_url)?'':form.cover_url });
       savedRef.current = true;
       await deleteStoryDraft(draftKey);
       for (const url of removedUrls) if (!blocks.some(b => b.url === url)) { try { await deleteStoredImage(url); } catch {} }
     } catch (e2) { setError(e2.message || 'Не удалось сохранить главу.'); }
     finally { setSaveBusy(false); }
   };
-  return <Modal title={record ? 'Редактировать главу' : 'Новая глава'} subtitle="Пиши историю как в Notion: текст и фотографии в одном общем поле." onClose={onClose} wide className="story-editor-modal">
+  return <><Modal title={record ? 'Редактировать главу' : 'Новая глава'} subtitle="Пиши историю как в Notion: текст и фотографии в одном общем поле." onClose={onClose} wide className="story-editor-modal">
     <form className="editor-form story-editor-form" onSubmit={submit}>
       <div className="form-grid-two"><FormField label="Название главы" value={form.title} onChange={v => setForm(p => ({...p,title:v}))} placeholder="Например, Дом, в котором горит свет" required/><FormField label="Подзаголовок" value={form.subtitle} onChange={v => setForm(p => ({...p,subtitle:v}))} placeholder="Глава 01 · Начало чего-то нового"/></div>
       <label className="form-field"><span>Глава династии / поколение</span><select value={form.chapter_id || ''} onChange={e => setForm(p => ({...p, chapter_id: e.target.value || null}))}><option value="">Без главы — общий архив</option>{chapters.slice().sort((a,b) => Number(a.sort_order || 0)-Number(b.sort_order || 0)).map(chapter => <option key={chapter.id} value={chapter.id}>Поколение {chapter.generation || 1} · {chapter.title}</option>)}</select><small>История появится внутри выбранной главы.</small></label>
@@ -1344,9 +1331,13 @@ function StoryModal({ record, chapters = [], onClose, onSave, uploadImage, delet
       {draftRecovered && <div className="form-note">✦ Я восстановила несохранённый черновик этой истории. После успешного сохранения он будет очищен.</div>}
       <div className="inline-story-toolbar" onMouseDown={saveSelection} role="toolbar" aria-label="Форматирование текста">
         <div className="story-toolbar-group">
-          <button type="button" title="Обычный текст" onClick={() => formatText('formatBlock','<p>')}><Feather size={14}/> Текст</button>
-          <button type="button" title="Заголовок" onClick={() => formatText('formatBlock','<h3>')}>H₃ Заголовок</button>
-          <button type="button" title="Цитата" onClick={() => formatText('formatBlock','<blockquote>')}><Quote size={14}/> Цитата</button>
+          <label>Оформление абзаца <select value="" onChange={e=>styleBlock(e.target.value)}><option value="" disabled>Выбрать стиль</option>{Object.entries(journalStyles).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+          <label>Ткань <select value={tone} onChange={e=>{setTone(e.target.value);const el=activeBlock();if(el){el.dataset.tone=e.target.value;sync()}}}>{Object.entries(colors).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+          <label>Говорящий <select value={speaker} onChange={e=>{setSpeaker(e.target.value);const el=activeBlock();if(el){el.dataset.person=e.target.value;sync()}}}><option value="">Без подписи</option>{characters.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          {[['bold','Жирный'],['italic','Курсив'],['underline','Подчеркнуть']].map(([cmd,label])=><button type="button" key={cmd} onClick={()=>{formatText(cmd);sync()}}>{label}</button>)}
+          <button type="button" onClick={()=>{const href=safeLink(window.prompt('Адрес ссылки'));if(href){formatText('createLink',href);sync()}}}>Ссылка</button>
+          <button type="button" onClick={()=>moveBlock(-1)}>Блок выше</button><button type="button" onClick={()=>moveBlock(1)}>Блок ниже</button>
+          <button type="button" onClick={()=>{const el=activeBlock();if(el&&window.confirm('Удалить выбранный блок?')){el.remove();savedRangeRef.current=null;sync()}}}>Удалить блок</button>
         </div>
         <div className="story-toolbar-group">
           <button type="button" disabled={busyImage} onClick={() => { saveSelection(); imageInputRef.current?.click(); }}><ImagePlus size={14}/>{busyImage ? 'Загружаем…' : 'Вставить фото'}</button>
@@ -1354,12 +1345,21 @@ function StoryModal({ record, chapters = [], onClose, onSave, uploadImage, delet
         <input ref={imageInputRef} className="inline-image-input" type="file" accept="image/*" onChange={e => addImageAtCursor(e.target.files?.[0])}/>
       </div>
       <div ref={editorRef} className="inline-story-editor" contentEditable suppressContentEditableWarning role="textbox" aria-label="Текст истории" aria-multiline="true" onInput={() => { saveSelection(); setForm(prev => ({ ...prev, blocks: readEditorBlocks() })); }} onKeyUp={saveSelection} onMouseUp={saveSelection} onClick={handleEditorClick} onDragOver={e => { if (Array.from(e.dataTransfer?.types || []).includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }} onDrop={handleEditorDrop} onPaste={handleEditorPaste} data-placeholder="Пиши здесь. Перетащи фото из папки прямо в текст или скопируй фото и вставь Ctrl/Cmd+V. Можно также нажать «Вставить фото»."/>
+      <details className="sj-editor-options"><summary>Оформление главы</summary>
+       <label>Тема <select value={journal.theme||'rose'} onChange={e=>setOption('theme',e.target.value)}>{Object.entries(journalThemes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+       <label>Фотографии <select value={journal.photoLayout||'group'} onChange={e=>setOption('photoLayout',e.target.value)}><option value="group">Соседние снимки вместе</option><option value="single">По одному</option></select></label>
+       <label><input type="checkbox" checked={journal.recognize!==false} onChange={e=>setOption('recognize',e.target.checked)}/> Выделять строки с тире</label>
+       <label>Персонажи истории <select multiple value={journal.people||[]} onChange={e=>setOption('people',Array.from(e.target.selectedOptions,o=>o.value))}>{characters.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      </details>
+      <button type="button" className="btn btn-soft" onClick={()=>{sync();setPreview(true)}}>Предпросмотр главы</button>
       <TagsField value={form.tags} onChange={v => setForm(p => ({...p,tags:v}))} label="Теги главы"/>
       <label className="favorite-toggle"><input type="checkbox" checked={Boolean(form.published)} onChange={e => setForm(p => ({...p,published:e.target.checked}))}/><span className="fake-check"><Eye size={14}/></span><span><b>Показывать в публичном архиве</b><small>Если снять галочку, глава не будет выводиться гостям после подключения правил публикации.</small></span></label>
       {error && <div className="form-error"><CircleHelp size={15}/>{error}</div>}
       <div className="modal-actions form-actions"><span className="form-actions-spacer"/><Button variant="soft" onClick={onClose}>Отмена</Button><Button type="submit" icon={Save} disabled={saveBusy || busyImage}>{saveBusy ? 'Сохраняю…' : 'Сохранить главу'}</Button></div>
     </form>
-  </Modal>;
+  </Modal>
+    {preview&&<Modal title="Предпросмотр главы" wide className="journal-modal" onClose={()=>setPreview(false)}><StoryJournal preview story={{...form,blocks:form.blocks.map((b,i)=>i?b:{...b,journal})}} chapters={chapters} characters={characters}/></Modal>}
+  </>;
 }
 function IdeaModal({ record, onClose, onSave }) {
   const [form, setForm] = useState({ ...blankIdea(), ...(record || {}), tags: safeArray(record?.tags) }); const [error, setError] = useState(''); const [saving, setSaving] = useState(false);
@@ -1392,22 +1392,8 @@ function CharacterDetail({character, onClose, ...props}) {
     <Dossier key={character.id} c={character} relationLabel={relationLabelForCharacter} scales={RELATIONSHIP_SCALES} {...props}/>
   </Modal>;
 }
-function StoryParagraph({ text = '' }) {
-  // Keep the author's line breaks. Only a dash at the beginning of a line marks speech.
-  const groups = [];
-  for (const line of String(text).split(/\r\n?|\n/)) {
-    const dialogue = /^\s*(?:[—–]\s*\S|-\s+\S)/u.test(line);
-    const previous = groups[groups.length - 1];
-    if (!dialogue && previous && !previous.dialogue) previous.lines.push(line);
-    else groups.push({ dialogue, lines: [line] });
-  }
-  return groups.map(({ dialogue, lines }, index) => {
-    const paragraph = lines.join('\n');
-    return paragraph.trim() && <p key={index} className={dialogue ? 'story-dialogue' : undefined}>{paragraph}</p>;
-  });
-}
-
-function StoryReader({ story: s, canEdit, onEdit, onClose }) {
-  const blocks = safeArray(s.blocks).length ? s.blocks : (s.content || '').split(/\n\s*\n/).filter(Boolean).map(text => ({ type: 'paragraph', text }));
-  return <Modal title={s.title || 'История'} subtitle={s.subtitle || 'Из архива династии'} onClose={onClose} wide className="story-reader-modal"><article className="story-reader"><div className="story-reader-cover" style={s.cover_url ? { backgroundImage: `linear-gradient(rgba(248,232,238,.78), rgba(248,232,238,.78)), url("${s.cover_url}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><div className="reader-cover-overline">SIM STORY UNIVERSE · CHAPTER</div><div className="reader-cover-number">{s.created_at ? new Date(s.created_at).getDate().toString().padStart(2,'0') : '✧'}</div><h2>{s.title}</h2>{s.subtitle && <p>{s.subtitle}</p>}<span className="reader-cover-flower">✿</span><span className="reader-cover-mood">{s.mood || 'История'} · {s.created_at ? new Date(s.created_at).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}) : 'без даты'}</span></div>{s.quote && <blockquote className="reader-opening-quote"><Quote size={20}/><p>{s.quote}</p><span>— из этой главы</span></blockquote>}<div className="story-reader-body">{blocks.map((b,i) => b.type === 'heading' ? <h3 key={i}>{b.text}</h3> : b.type === 'quote' ? <blockquote key={i} className="reader-inline-quote">“{b.text}”</blockquote> : b.type === 'image' ? b.url ? <figure className="reader-figure" key={i}><img src={b.url} alt={b.alt || b.caption || ''} loading="lazy" decoding="async" fetchPriority="low"/>{b.caption && <figcaption><span>✧</span> {b.caption}</figcaption>}</figure> : null : <StoryParagraph key={i} text={b.text}/>)}</div>{safeArray(s.tags).length>0 && <div className="reader-tags">{s.tags.map(t => <TagPill key={t}>{t}</TagPill>)}</div>}<div className="reader-end-mark"><span>✧</span><span>конец главы</span><span>✧</span></div>{canEdit && <div className="reader-edit-bottom"><Button icon={Pencil} onClick={() => onEdit(s)}>Редактировать главу</Button></div>}</article></Modal>;
+function StoryReader({story, canEdit, onEdit, onClose, ...context}) {
+ return <Modal title={story.title||'История'} onClose={onClose} wide className="journal-modal">
+   <StoryJournal story={story} {...context} onEdit={canEdit?onEdit:undefined}/>
+ </Modal>;
 }
