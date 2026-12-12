@@ -1,3 +1,4 @@
+import {RelationshipsPage, RelationshipEditor, RelationshipBook, relationLabel} from './Relationships.jsx';
 import StoryJournal from './StoryJournal.jsx';
 import {editorHtml, editorBlocks, storyBlocks, colors, styles as journalStyles, themes as journalThemes, safeLink} from './journalFormat.js';
 import Dossier, { DossierFields } from './Dossier.jsx';
@@ -33,13 +34,6 @@ const NAV = [
   { id: 'search', label: 'Поиск и теги', icon: Search },
 ];
 const RELATION_TYPES = ['мама', 'папа', 'бабушка', 'дедушка', 'тётя', 'дядя', 'племянник/племянница', 'брат/сестра', 'двоюродный брат/сестра', 'ребёнок', 'внук/внучка', 'жена', 'муж', 'партнёр', 'бывший', 'тайная связь', 'друг', 'лучшая подруга/лучший друг', 'одноклассник', 'одногруппник', 'коллега', 'начальник', 'подчинённый', 'учитель', 'ученик', 'наставник', 'сосед', 'знакомый', 'соперник', 'враг', 'родственник'];
-const RELATIONSHIP_SCALES = [
-  { key: 'trust', label: 'Доверие', color: '#80b7aa' },
-  { key: 'fear', label: 'Страх', color: '#9b8ac2' },
-  { key: 'love', label: 'Любовь', color: '#e88ba9' },
-  { key: 'jealousy', label: 'Ревность', color: '#d9a35d' },
-  { key: 'resentment', label: 'Обида', color: '#b59b93' },
-];
 const REL_COLORS = {
   мама: '#d78ca9', папа: '#8c9fc8', жена: '#e88ba9', муж: '#8baac4', ребёнок: '#a3b58f',
   'брат/сестра': '#b4a0d1', друг: '#80b7aa', бывший: '#b59b93', 'тайная связь': '#be7f9c',
@@ -47,30 +41,6 @@ const REL_COLORS = {
 };
 const REL_DASH = { 'тайная связь': '8 7', бывший: '3 7', друг: '10 5', 'брат/сестра': '4 4', мама: '', папа: '', жена: '', муж: '', ребёнок: '' };
 
-const RELATION_REVERSE = {
-  мама: 'ребёнок', папа: 'ребёнок', ребёнок: 'родитель',
-  жена: 'муж', муж: 'жена', 'брат/сестра': 'брат/сестра',
-  друг: 'друг', бывший: 'бывшая', 'тайная связь': 'тайная связь',
-  партнёр: 'партнёр', родственник: 'родственник',
-};
-const relationLabelForCharacter = (relationship, characterId, characters = []) => {
-  const isFrom = relationship.from_character === characterId;
-  const type = relationship.type || 'родственник';
-  const fromCharacter = characters.find(c => c.id === relationship.from_character);
-  const likelyFemale = (character) => {
-    const name = String(character?.name || '').trim().split(/\s+/)[0].toLocaleLowerCase('ru-RU');
-    return /[ая]$/.test(name) || /кира|мира|алина|анна|стейси|майя|дафна|лилия|лили$/i.test(name);
-  };
-  if (type === 'мама' || type === 'папа') {
-    if (isFrom) return type;
-    return likelyFemale(fromCharacter) ? 'Дочь' : 'Сын';
-  }
-  if (type === 'ребёнок') return isFrom ? 'Ребёнок' : 'Родитель';
-  if (type === 'жена' || type === 'муж') return 'Супруги';
-  if (type === 'бывший') return 'Бывший партнёр';
-  if (type === 'партнёр') return 'Партнёры';
-  return type.charAt(0).toLocaleUpperCase('ru-RU') + type.slice(1);
-};
 const isSecondaryCharacter = (character) => {
   const kind = String(character?.character_type || '').toLocaleLowerCase('ru-RU');
   return kind.includes('побоч') || kind.includes('второстеп');
@@ -87,7 +57,6 @@ const blankStory = () => ({
 });
 const blankChapter = () => ({ title: '', description: '', generation: 1, sort_order: 1, is_current: false });
 const blankIdea = () => ({ title: '', content: '', category: 'Сцена', status: 'В планах', tags: [] });
-const blankRelationship = () => ({ from_character: '', to_character: '', type: 'друг', description: '', status: 'Активна', trust: 50, fear: 0, love: 0, jealousy: 0, resentment: 0, tags: [] });
 const uid = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); }));
 const now = () => new Date().toISOString();
 const safeArray = (x) => Array.isArray(x) ? x : [];
@@ -211,6 +180,7 @@ try {
   const [editing, setEditing] = useState(null);
   const [storyOpen, setStoryOpen] = useState(null);
   const [momentOpen, setMomentOpen] = useState(null);
+  const [bondId,setBondId]=useState(null);
   const [viewCharacter, setViewCharacter] = useState(null);
   const [supabaseError, setSupabaseError] = useState('');
   const [hasLoaded, setHasLoaded] = useState(!isSupabaseConfigured);
@@ -280,6 +250,9 @@ try {
   const characters = safeArray(data.characters);
   const stories = safeArray(data.stories);
   const relationships = safeArray(data.relationships);
+  const bond=relationships.find(r=>r.id===bondId);
+  const openBond=r=>{setViewCharacter(null);setBondId(r.id)};
+  const editBond=(r,initial)=>requireEdit(()=>{setBondId(null);setEditing(r);setModal({type:'relationship',initial})});
   const treeRows = safeArray(data.family_tree);
   const ideas = safeArray(data.ideas);
   const moments = safeArray(data.moments);
@@ -396,7 +369,7 @@ setData(prev => ({
       } catch (error) {
         const message = String(error?.message || error || '');
         const isNetworkOrCors = error instanceof TypeError || /fetch|network|cors|failed to fetch|load failed/i.test(message);
-        if (!isNetworkOrCors) throw error;
+        if (!isNetworkOrCors || folder === 'relationships') throw error;
         notify('Хранилище фото сейчас недоступно из-за сетевой ошибки. Фото будет сохранено прямо в истории.', 'error');
         return await toEmbeddedImage();
       }
@@ -618,10 +591,10 @@ setData(prev => ({
         {activeSection === 'characters' && <CharactersPage characters={characters} relationships={relationships} onCreate={() => startCreate('character')} onEdit={c => startEdit('character', c)} onOpen={setViewCharacter} onDelete={c => requireEdit(() => setModal({ type: 'confirmDelete', table: 'characters', record: c, title: c.name }))} canEdit={canEdit} />}
         {activeSection === 'moments' && <MomentsPage moments={moments} characters={characters} stories={stories} onCreate={() => startCreate('moment')} onEdit={m => startEdit('moment', m)} onOpen={setMomentOpen} onDelete={m => requireEdit(() => setModal({ type: 'confirmDelete', table: 'moments', record: m, title: m.title }))} canEdit={canEdit} />}
         {activeSection === 'stories' && <StoriesPage stories={stories} chapters={chapters} onCreate={() => startCreate('story')} onCreateChapter={() => startCreate('chapter')} onEditChapter={chapter => startEdit('chapter', chapter)} onSetCurrentChapter={setCurrentChapter} onEdit={s => startEdit('story', s)} onOpen={setStoryOpen} onDelete={s => requireEdit(() => setModal({ type: 'confirmDelete', table: 'stories', record: s, title: s.title }))} onDeleteChapter={chapter => requireEdit(() => setModal({ type: 'confirmDelete', table: 'chapters', record: chapter, title: chapter.title }))} canEdit={canEdit} />}
-        {activeSection === 'tree' && <FamilyTreePage characters={characters} relationships={relationships} treeRows={treeRows} onCreateRelation={() => startCreate('relationship')} onMove={saveTreePosition} onEditRelation={r => startEdit('relationship', r)} onDeleteRelation={r => requireEdit(() => setModal({ type: 'confirmDelete', table: 'relationships', record: r, title: 'эту связь' }))} openCharacter={setViewCharacter} canEdit={canEdit} notify={notify} />}
-        {activeSection === 'relationships' && <RelationshipsPage relationships={relationships} characters={characters} onCreate={() => startCreate('relationship')} onEdit={r => startEdit('relationship', r)} onDelete={r => requireEdit(() => setModal({ type: 'confirmDelete', table: 'relationships', record: r, title: 'эту связь' }))} canEdit={canEdit} />}
+        {activeSection === 'tree' && <FamilyTreePage onOpenBond={openBond} characters={characters} relationships={relationships} treeRows={treeRows} onCreateRelation={() => startCreate('relationship')} onMove={saveTreePosition} onEditRelation={r => startEdit('relationship', r)} onDeleteRelation={r => requireEdit(() => setModal({ type: 'confirmDelete', table: 'relationships', record: r, title: 'эту связь' }))} openCharacter={setViewCharacter} canEdit={canEdit} notify={notify} />}
+        {activeSection === 'relationships' && <RelationshipsPage relationships={relationships} characters={characters} onOpen={openBond} onCreate={()=>startCreate("relationship")} canEdit={canEdit}/>}
         {activeSection === 'ideas' && <IdeasPage ideas={ideas} onCreate={() => startCreate('idea')} onEdit={i => startEdit('idea', i)} onDelete={i => requireEdit(() => setModal({ type: 'confirmDelete', table: 'ideas', record: i, title: i.title }))} canEdit={canEdit} />}
-        {activeSection === 'search' && <SearchPage query={globalSearch} setQuery={setGlobalSearch} tags={allTags} selectedTag={selectedTag} setSelectedTag={setSelectedTag} results={filteredSearch} onOpenCharacter={setViewCharacter} onOpenStory={setStoryOpen} onOpenRelationship={r => startEdit('relationship', r)} characters={characters} onCreateCharacter={() => startCreate('character')} />}
+        {activeSection === 'search' && <SearchPage query={globalSearch} setQuery={setGlobalSearch} tags={allTags} selectedTag={selectedTag} setSelectedTag={setSelectedTag} results={filteredSearch} onOpenCharacter={setViewCharacter} onOpenStory={setStoryOpen} onOpenRelationship={openBond} characters={characters} onCreateCharacter={() => startCreate('character')} />}
       </>}
       {activeSection !== 'home' && colophon}
     </main>
@@ -631,12 +604,19 @@ setData(prev => ({
      {modal?.type === 'story' && <StoryModal characters={characters} record={editing} chapters={chapters} onClose={() => { setModal(null); setEditing(null); }} onSave={async f => { await saveRecord('stories', f); setModal(null); setEditing(null); }} uploadImage={uploadImage} deleteStoredImage={deleteStoredImage} notify={notify} />}
     {modal?.type === 'chapter' && <ChapterModal record={editing} chapters={chapters} onClose={() => { setModal(null); setEditing(null); }} onSave={saveChapter} />}
     {modal?.type === 'idea' && <IdeaModal record={editing} onClose={() => { setModal(null); setEditing(null); }} onSave={async f => { await saveRecord('ideas', f); setModal(null); setEditing(null); }} />}
-    {modal?.type === 'relationship' && <RelationshipModal record={editing} characters={characters} onClose={() => { setModal(null); setEditing(null); }} onSave={saveRelationship} />}
+    {modal?.type === 'relationship' && <Modal wide title={editing?.id?'Изменить связь':'Новая связь'} onClose={()=>{setModal(null);setEditing(null)}}>
+      <RelationshipEditor cloud={!!supabase} record={editing} people={characters} rows={relationships} stories={stories} types={RELATION_TYPES} colors={REL_COLORS} dashes={REL_DASH} initial={modal.initial} upload={uploadImage} onSave={saveRelationship}/>
+    </Modal>}
     {modal?.type === 'login' && <LoginModal onClose={() => setModal(null)} notify={notify} />}
     {modal?.type === 'setup' && <Modal title="Подключаем облако" subtitle="Пара шагов — и архив будет доступен с любого устройства." onClose={() => setModal(null)}><div className="setup-steps"><p><span>01</span><b>Создай проект Supabase</b><small>Открой supabase.com, создай проект и дождись готовности базы.</small></p><p><span>02</span><b>Заполни переменные окружения</b><small>Скопируй .env.example в .env.local и вставь Project URL и anon/publishable key.</small></p><p><span>03</span><b>Выполни SQL и опубликуй сайт</b><small>Вставь supabase/schema.sql в SQL Editor, создай аккаунт владельца и добавь переменные в Netlify/Vercel.</small></p></div><p className="form-note">Полная пошаговая инструкция находится в README.md внутри проекта.</p><Button onClick={() => setModal(null)}>Понятно, поехали <Heart size={15} /></Button></Modal>}
     {modal?.type === 'backup' && <BackupModal canEdit={canEdit} busy={busy} onClose={() => setModal(null)} onExport={exportBackup} onImport={importBackup} />}
     {modal?.type === 'confirmDelete' && <Modal title="Удалить запись?" subtitle="Это действие нельзя отменить автоматически." onClose={() => setModal(null)}><div className="confirm-delete"><div className="confirm-icon"><Trash2 size={22} /></div><p>Ты точно хочешь удалить <b>{modal.title}</b>?</p><small>{modal.table === 'characters' ? 'Связи этого персонажа и его позиция на древе тоже будут удалены.' : 'Запись будет удалена из архива.'}</small><div className="modal-actions"><Button variant="soft" onClick={() => setModal(null)}>Оставить</Button><Button variant="danger" icon={Trash2} onClick={async () => { try { await deleteRecord(modal.table, modal.record.id); setModal(null); } catch (e) { notify(e.message, 'error'); } }}>Удалить навсегда</Button></div></div></Modal>}
-    {viewCharacter && <CharacterDetail onOpenStory={setStoryOpen} onRelationship={r=>{setViewCharacter(null);startEdit('relationship',r);}} character={characters.find(c => c.id === viewCharacter.id) || viewCharacter} relationships={relationships} characters={characters} stories={stories} moments={moments} canEdit={canEdit} onEdit={c => { setViewCharacter(null); startEdit('character', c); }} onClose={() => setViewCharacter(null)} onSelect={setViewCharacter} onOpenMoment={setMomentOpen} />}
+    {bond&&<Modal wide title="Досье отношений" onClose={()=>setBondId(null)}>
+      <RelationshipBook r={bond} people={characters} stories={stories.filter(s=>canEdit||s.published)} chapters={chapters} cover={storyCover} canEdit={canEdit}
+        onPerson={p=>{setBondId(null);setViewCharacter(p)}} onStory={s=>{setBondId(null);setStoryOpen(s)}} onEdit={editBond}
+        onDelete={r=>requireEdit(()=>{setBondId(null);setModal({type:'confirmDelete',table:'relationships',record:r,title:'эту связь со всеми событиями'})})}/>
+    </Modal>}
+    {viewCharacter && <CharacterDetail onOpenBond={openBond} onOpenStory={setStoryOpen} onRelationship={r=>{setViewCharacter(null);startEdit('relationship',r);}} character={characters.find(c => c.id === viewCharacter.id) || viewCharacter} relationships={relationships} characters={characters} stories={stories} moments={moments} canEdit={canEdit} onEdit={c => { setViewCharacter(null); startEdit('character', c); }} onClose={() => setViewCharacter(null)} onSelect={setViewCharacter} onOpenMoment={setMomentOpen} />}
      {momentOpen && <MomentReader moment={moments.find(m => m.id === momentOpen.id) || momentOpen} characters={characters} stories={stories} canEdit={canEdit} onEdit={m => { setMomentOpen(null); startEdit('moment', m); }} onClose={() => setMomentOpen(null)} onOpenStory={s => { setMomentOpen(null); setStoryOpen(s); }} />}
     {storyOpen && <StoryReader key={storyOpen.id} stories={stories.filter(s=>canEdit||s.published)} chapters={chapters} moments={moments} characters={characters} onStory={setStoryOpen} onBack={()=>{setStoryOpen(null);changeSection('stories')}} onPerson={c=>{setStoryOpen(null);changeSection('characters');setViewCharacter(c)}} story={stories.find(s => s.id === storyOpen.id) || storyOpen} canEdit={canEdit} onEdit={s => { setStoryOpen(null); startEdit('story', s); }} onClose={() => setStoryOpen(null)} />}
     {toast && <div role="status" className={`toast toast-${toast.kind}`}><span>{toast.kind === 'error' ? <CircleHelp size={17} /> : <CheckCircle2 size={17} />}</span>{toast.message}<button onClick={() => setToast(null)}><X size={15} /></button></div>}
@@ -766,12 +746,13 @@ function StoryCard({ story, index, onOpen, onEdit, onDelete, canEdit }) {
   return <article className={`story-card story-card-${index % 4}`}><button className={`story-card-visual ${heroImage ? 'has-photo' : ''}`} onClick={onOpen} style={heroImage ? { backgroundImage: `linear-gradient(180deg, rgba(65,42,53,.02),rgba(65,42,53,.25)), url("${heroImage}")` } : {}}><div className="story-visual-top"><span>CHAPTER {String(index+1).padStart(2,'0')}</span><span>✧</span></div>{!heroImage && <div className="story-doodle-landscape"><span className="doodle-moon"/><span className="doodle-mountain mountain-a"/><span className="doodle-mountain mountain-b"/><span className="doodle-flower">✿</span><span className="doodle-stars">✦　·　✧</span></div>}<span className="story-card-ribbon">{story.mood || 'Глава'}</span></button><div className="story-card-body"><div className="story-card-meta"><span><CalendarDays size={13}/>{story.created_at ? new Date(story.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Без даты'}</span><span>✿ {safeArray(story.tags).length} тегов</span></div><button className="story-title-button" onClick={onOpen}><h3>{story.title}</h3>{story.subtitle && <small>{story.subtitle}</small>}</button><p>{preview || 'История пока хранит свои слова при себе…'}</p>{story.quote && <blockquote>“{story.quote}”</blockquote>}<div className="story-card-bottom"><button onClick={onOpen}>Читать главу <ArrowUpRight size={14}/></button><div>{safeArray(story.tags).slice(0,2).map(t => <TagPill key={t}>{t}</TagPill>)}</div></div></div>{canEdit && <div className="story-card-actions"><IconButton title="Редактировать главу" onClick={onEdit}><Pencil size={15}/></IconButton><IconButton title="Удалить главу" onClick={onDelete}><Trash2 size={15}/></IconButton></div>}</article>;
 }
 
-function FamilyTreePage({ characters, relationships, treeRows, onCreateRelation, onMove, onEditRelation, onDeleteRelation, openCharacter, canEdit, notify }) {
+function FamilyTreePage({ onOpenBond, characters, relationships, treeRows, onCreateRelation, onMove, onEditRelation, onDeleteRelation, openCharacter, canEdit, notify }) {
   const viewportRef = useRef(null);
   const [zoom, setZoom] = useState(0.8);
   const [pan, setPan] = useState({ x: 48, y: 20 });
   const [drag, setDrag] = useState(null);
-  const [selectedRel, setSelectedRel] = useState(null);
+  const [selected, setSelectedRel] = useState(null);
+  const selectedRel=relationships.find(r=>r.id===selected?.id);
   const [previewFocusId, setPreviewFocusId] = useState(null);
   const fallbackPositions = useMemo(() => Object.fromEntries(characters.map((c, i) => [c.id, { x: 100 + (i % 3) * 330, y: 130 + Math.floor(i / 3) * 220 }])), [characters]);
   const positions = useMemo(() => Object.fromEntries(characters.map(c => {
@@ -868,7 +849,7 @@ function FamilyTreePage({ characters, relationships, treeRows, onCreateRelation,
           const relationshipHints = connectedRelationships.map(r => {
             const otherId = r.from_character === c.id ? r.to_character : r.from_character;
             const other = characters.find(person => person.id === otherId);
-            const label = r.type === 'жена' || r.type === 'муж' ? 'Супруги' : r.type;
+            const label = relationLabel(r,c.id);
             return `${label}: ${other?.name || 'персонаж'}`;
           });
           const nodeFocused = !previewFocusId || focusedCharacterIds.has(c.id);
@@ -880,27 +861,9 @@ function FamilyTreePage({ characters, relationships, treeRows, onCreateRelation,
       <div className="tree-corner-label"><span>✦</span> THE FAMILY ARCHIVE <small>drag to move · zoom to explore</small></div>
       <div className="tree-board-hint"><Move size={13}/> {canEdit ? 'Перетаскивай карточки · Ctrl/⌘ + колесо — масштаб' : 'Нажми на карточку, чтобы открыть досье'}</div>
     </div></div>
-    {selectedRel && <div className="selected-relationship"><div className="selected-relation-icon" style={{ color: REL_COLORS[selectedRel.type] || '#d19bae' }}><Heart size={17}/></div><div className="selected-relation-copy"><b>{characters.find(c => c.id === selectedRel.from_character)?.name || 'Персонаж'} <span>↔</span> {characters.find(c => c.id === selectedRel.to_character)?.name || 'Персонаж'}</b><small>{selectedRel.type} · {selectedRel.status || 'Активна'}</small><p>{selectedRel.description || 'У этой связи пока нет описания.'}</p></div>{canEdit && <div className="selected-relation-actions"><IconButton title="Редактировать связь" onClick={() => onEditRelation(selectedRel)}><Pencil size={15}/></IconButton><IconButton title="Удалить связь" onClick={() => onDeleteRelation(selectedRel)}><Trash2 size={15}/></IconButton></div>}<IconButton title="Скрыть описание" onClick={() => setSelectedRel(null)}><X size={16}/></IconButton></div>}
+    {selectedRel && <div className="selected-relationship"><div className="selected-relation-icon" style={{ color: REL_COLORS[selectedRel.type] || '#d19bae' }}><Heart size={17}/></div><div className="selected-relation-copy"><b>{characters.find(c => c.id === selectedRel.from_character)?.name || 'Персонаж'} <span>↔</span> {characters.find(c => c.id === selectedRel.to_character)?.name || 'Персонаж'}</b><small>{selectedRel.type} · {selectedRel.status || 'Активна'}</small><p>{selectedRel.description || 'У этой связи пока нет описания.'}</p></div><Button variant="soft" onClick={()=>onOpenBond(selectedRel)}>Досье связи</Button>{canEdit && <div className="selected-relation-actions"><IconButton title="Редактировать связь" onClick={() => onEditRelation(selectedRel)}><Pencil size={15}/></IconButton><IconButton title="Удалить связь" onClick={() => onDeleteRelation(selectedRel)}><Trash2 size={15}/></IconButton></div>}<IconButton title="Скрыть описание" onClick={() => setSelectedRel(null)}><X size={16}/></IconButton></div>}
     <div className="tree-help-row"><span><Grip size={15}/> Карточки можно расставлять в любом порядке</span><span><Heart size={14}/> Линии показывают направление истории, а не правду в последней инстанции</span></div>
   </div>;
-}
-
-function RelationshipsPage({ relationships, characters, onCreate, onEdit, onDelete, canEdit }) {
-  const [filter, setFilter] = useState('Все типы'); const [search, setSearch] = useState('');
-  const typeList = ['Все типы', ...new Set(relationships.map(r => r.type).filter(Boolean))];
-  const filtered = relationships.filter(r => {
-    const from = characters.find(c => c.id === r.from_character); const to = characters.find(c => c.id === r.to_character);
-    return (filter === 'Все типы' || r.type === filter) && [from?.name,to?.name,r.type,r.description,r.status,...safeArray(r.tags)].join(' ').toLocaleLowerCase('ru').includes(search.toLocaleLowerCase('ru'));
-  });
-  return <div className="page-content"><PageHeader kicker="THE INVISIBLE THREADS" title="Отношения" description="Родственные узы, дружба, бывшие и связи, о которых пока никто не знает." icon={HeartHandshake} action={canEdit ? onCreate : null} actionLabel="Новая связь" actionIcon={Link2} />
-    <div className="relationship-summary"><div className="relationship-summary-icon"><HeartHandshake size={20}/></div><div><b>{relationships.length} нитей связывают эту историю</b><p>У отношений есть свой характер: некоторые согревают, другие усложняют сюжет.</p></div><div className="relationship-type-counts">{Object.keys(REL_COLORS).slice(0,4).map(t => <span key={t}><i style={{ background: REL_COLORS[t] }}/>{t}</span>)}</div></div>
-    <div className="list-toolbar"><label className="toolbar-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Найти по персонажу или описанию…"/><span>{filtered.length}</span></label><label className="sort-select"><Filter size={15}/><select value={filter} onChange={e => setFilter(e.target.value)}>{typeList.map(t => <option key={t}>{t}</option>)}</select><ChevronDown size={14}/></label></div>
-    {filtered.length ? <div className="relationship-list">{filtered.map(r => <RelationshipCard key={r.id} relationship={r} characters={characters} onEdit={() => onEdit(r)} onDelete={() => onDelete(r)} canEdit={canEdit} />)}</div> : <EmptyState icon={HeartHandshake} title="Связи ещё не прописаны" text="Свяжи двух персонажей и опиши, что на самом деле происходит между ними." action={canEdit ? onCreate : undefined} actionLabel="Добавить первую связь" />}
-  </div>;
-}
-function RelationshipCard({ relationship: r, characters, onEdit, onDelete, canEdit }) {
-  const from = characters.find(c => c.id === r.from_character); const to = characters.find(c => c.id === r.to_character); const color = REL_COLORS[r.type] || '#d19bae';
-  return <article className="relationship-card"><div className="relation-kind" style={{ color, backgroundColor: `${color}1c` }}><Heart size={16}/><span>{r.type}</span></div><div className="relation-people"><div className="relation-person"><Avatar character={from} size="sm"/><div><b>{from?.name || 'Персонаж удалён'}</b><small>{from?.career || 'Персонаж династии'}</small></div></div><div className={`relation-connector ${REL_DASH[r.type] ? 'dashed' : ''}`} style={{ borderColor: color, color }}><svg aria-hidden="true" viewBox="0 0 56 26"><path d="M1 15 Q10 7 19 14 C38 33 45 4 33 5 C29 5 28 9 28 9 C23 -2 9 9 25 19 Q35 25 55 12"/></svg></div><div className="relation-person"><Avatar character={to} size="sm"/><div><b>{to?.name || 'Персонаж удалён'}</b><small>{to?.career || 'Персонаж династии'}</small></div></div></div><div className="relation-description"><span className="status-dot" style={{ background: color }}/><span>{r.description || 'Описание связи ещё не добавлено.'}</span></div>{RELATIONSHIP_SCALES.some(scale => r[scale.key] != null) && <div className="relationship-scales-preview">{RELATIONSHIP_SCALES.map(scale => <div className="relationship-scale-mini" key={scale.key} title={`${scale.label}: ${Number(r[scale.key] ?? 0)} из 100`}><span>{scale.label}</span><i><b style={{ width: `${Number(r[scale.key] ?? 0)}%`, background: scale.color }}/></i></div>)}</div>}<div className="relation-status">{r.status || 'Активна'}</div>{canEdit && <div className="relation-actions"><IconButton title="Редактировать связь" onClick={onEdit}><Pencil size={15}/></IconButton><IconButton title="Удалить связь" onClick={onDelete}><Trash2 size={15}/></IconButton></div>}</article>;
 }
 
 function IdeasPage({ ideas, onCreate, onEdit, onDelete, canEdit }) {
@@ -923,7 +886,7 @@ function SearchPage({ query, setQuery, tags, selectedTag, setSelectedTag, result
     {(query || selectedTag) ? <section className="search-results"><div className="search-results-head"><div><div className="eyebrow"><Sparkles size={13}/> FOUND IN YOUR UNIVERSE</div><h2>{total ? `Нашлось ${total} совпадений` : 'Пока ничего не нашлось'}</h2></div>{selectedTag && <button className="filter-chip is-on" onClick={() => setSelectedTag('')}>#{selectedTag} <X size={13}/></button>}</div>
       {results.characters.length > 0 && <ResultGroup title="Персонажи" icon={Users} count={results.characters.length}>{results.characters.map(c => <button className="search-result-card" key={c.id} onClick={() => onOpenCharacter(c)}><Avatar character={c} size="sm"/><span><b>{c.name}</b><small>{c.career || 'Досье персонажа'}</small></span><ArrowUpRight size={15}/></button>)}</ResultGroup>}
       {results.stories.length > 0 && <ResultGroup title="Главы" icon={BookOpen} count={results.stories.length}>{results.stories.map(s => <button className="search-result-card" key={s.id} onClick={() => onOpenStory(s)}><span className="result-icon"><BookOpen size={17}/></span><span><b>{s.title}</b><small>{s.subtitle || (s.mood ? `${s.mood} · ` : '') + (s.content || '').slice(0,82)}</small></span><ArrowUpRight size={15}/></button>)}</ResultGroup>}
-      {results.relationships.length > 0 && <ResultGroup title="Отношения" icon={HeartHandshake} count={results.relationships.length}>{results.relationships.map(r => <div className="search-result-card result-static" key={r.id}><span className="result-icon" style={{ color: REL_COLORS[r.type] || '#d19bae' }}><Heart size={17}/></span><span><b>{r.type}: {characters.find(c => c.id === r.from_character)?.name || 'Персонаж'} ↔ {characters.find(c => c.id === r.to_character)?.name || 'Персонаж'}</b><small>{r.description || 'Описание связи'}</small></span><span className="result-status">{r.status || 'Активна'}</span></div>)}</ResultGroup>}
+      {results.relationships.length > 0 && <ResultGroup title="Отношения" icon={HeartHandshake} count={results.relationships.length}>{results.relationships.map(r => <button className="search-result-card" key={r.id} onClick={()=>onOpenRelationship(r)}><span className="result-icon" style={{ color: REL_COLORS[r.type] || '#d19bae' }}><Heart size={17}/></span><span><b>{r.type}: {characters.find(c => c.id === r.from_character)?.name || 'Персонаж'} ↔ {characters.find(c => c.id === r.to_character)?.name || 'Персонаж'}</b><small>{r.description || 'Описание связи'}</small></span><span className="result-status">{r.status || 'Активна'}</span></button>)}</ResultGroup>}
       {results.ideas.length > 0 && <ResultGroup title="Идеи" icon={Lightbulb} count={results.ideas.length}>{results.ideas.map(i => <div className="search-result-card result-static" key={i.id}><span className="result-icon"><Lightbulb size={17}/></span><span><b>{i.title}</b><small>{i.content || i.category}</small></span><span className="result-status">{i.status}</span></div>)}</ResultGroup>}
       {!total && <EmptyState icon={Search} title="Пустота тоже подсказка" text="Измени формулировку или выбери другой тег." action={onCreateCharacter} actionLabel="Добавить персонажа" />}
     </section> : <div className="search-empty-splash"><div className="splash-doodle">⌕</div><b>Начни с имени, слова или метки</b><p>Всё, что ты пишешь в архиве, может стать нитью к другой истории.</p><div className="quick-search-suggestions">{['семья','тайна','романтика','новое поколение'].map(t => <button key={t} onClick={() => { setSelectedTag(tags.includes(t) ? t : ''); setQuery(t); }}>{t} <ArrowUpRight size={12}/></button>)}</div></div>}
@@ -1374,14 +1337,6 @@ function IdeaModal({ record, onClose, onSave }) {
   return <Modal title={record ? 'Изменить идею' : 'Новая идея'} subtitle="Сохрани маленькую искру для будущей главы." onClose={onClose}><form className="editor-form" onSubmit={submit}><FormField label="Название" value={form.title} onChange={v => set('title',v)} placeholder="Разговор после полуночи" required/><div className="form-grid-two"><SelectField label="Тип идеи" value={form.category} onChange={v => set('category',v)} options={['Сцена','Конфликт','Диалог','Поворот сюжета','Персонаж','Локация','Финал','Другое']}/><SelectField label="Статус" value={form.status} onChange={v => set('status',v)} options={['В планах','Черновик','В работе','Использовано','Отложено']}/></div><FormField label="Сама задумка" value={form.content} onChange={v => set('content',v)} placeholder="Что случается? Кто участвует? Какая эмоция должна остаться?" multiline rows={7}/><TagsField value={form.tags} onChange={v => set('tags',v)}/>{error && <div className="form-error"><CircleHelp size={15}/>{error}</div>}<div className="modal-actions form-actions"><span className="form-actions-spacer"/><Button variant="soft" onClick={onClose}>Отмена</Button><Button type="submit" icon={Save} disabled={saving}>{saving ? 'Сохраняю…' : 'Сохранить идею'}</Button></div></form></Modal>;
 }
 
-function RelationshipModal({ record, characters, onClose, onSave }) {
-  const [form, setForm] = useState({ ...blankRelationship(), ...(record || {}), tags: safeArray(record?.tags) }); const [error, setError] = useState(''); const [saving, setSaving] = useState(false);
-  const set = (k,v) => setForm(p => ({ ...p, [k]: v }));
-  const submit = async e => { e.preventDefault(); setSaving(true); setError(''); try { await onSave(form); } catch (e2) { setError(e2.message || 'Не удалось сохранить связь.'); } finally { setSaving(false); } };
-  return <Modal title={record ? 'Редактировать связь' : 'Новая связь'} subtitle="Выбери двух персонажей и опиши, что их объединяет или разделяет." onClose={onClose}><form className="editor-form" onSubmit={submit}><div className="relationship-person-picker"><label className="form-field"><span>Первый персонаж *</span><select required value={form.from_character} onChange={e => set('from_character',e.target.value)}><option value="">Выбрать…</option>{characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label><div className="picker-heart" style={{ color: REL_COLORS[form.type] || '#d19bae' }}>♡</div><label className="form-field"><span>Второй персонаж *</span><select required value={form.to_character} onChange={e => set('to_character',e.target.value)}><option value="">Выбрать…</option>{characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label></div>
-      <div className="form-grid-two"><SelectField label="Тип связи" value={form.type} onChange={v => set('type',v)} options={RELATION_TYPES}/><SelectField label="Статус" value={form.status} onChange={v => set('status',v)} options={['Активна','Завершена','Сложно','Скрытая','На паузе','Неизвестно']}/></div><div className="relation-type-preview"><span className="preview-line" style={{ borderColor: REL_COLORS[form.type] || '#d19bae', borderStyle: REL_DASH[form.type] ? 'dashed' : 'solid' }}/><span>Так будет выглядеть линия на семейном древе</span></div><FormField label="Описание связи" value={form.description} onChange={v => set('description',v)} placeholder="Как они познакомились? Что чувствуют? Что знают друг о друге?" multiline rows={5}/><div className="relationship-scales-editor"><div className="form-section-heading"><span>♡</span><div><b>Эмоциональные шкалы</b><small>Оцени каждое чувство от 0 до 100 для этой связи.</small></div></div>{RELATIONSHIP_SCALES.map(scale => <label className="relationship-scale-control" key={scale.key}><span className="relationship-scale-label">{scale.label}</span><input type="range" min="0" max="100" step="5" value={Number(form[scale.key] ?? (scale.key === 'trust' ? 50 : 0))} onChange={e => set(scale.key,Number(e.target.value))} style={{ '--scale-color': scale.color }}/><b>{Number(form[scale.key] ?? (scale.key === 'trust' ? 50 : 0))}</b></label>)}</div><TagsField value={form.tags} onChange={v => set('tags',v)} label="Теги связи" placeholder="доверие, ревность, семейная тайна"/>{error && <div className="form-error"><CircleHelp size={15}/>{error}</div>}{characters.length < 2 && <div className="form-note">Для создания связи нужно хотя бы два персонажа.</div>}<div className="modal-actions form-actions"><span className="form-actions-spacer"/><Button variant="soft" onClick={onClose}>Отмена</Button><Button type="submit" icon={Save} disabled={saving || characters.length < 2}>{saving ? 'Сохраняю…' : 'Сохранить связь'}</Button></div></form></Modal>;
-}
-
 function LoginModal({ onClose, notify }) {
   const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [showPassword, setShowPassword] = useState(false);
   const submit = async e => { e.preventDefault(); setBusy(true); setError(''); try { if (!supabase) throw new Error('Сначала подключи Supabase: скопируй .env.example в .env.local и заполни ключи.'); const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (authError) throw authError; notify('Рада снова видеть тебя, хранительница историй ✨'); onClose(); } catch (e2) { setError(e2.message || 'Не удалось войти. Проверь почту и пароль.'); } finally { setBusy(false); } };
@@ -1395,7 +1350,7 @@ function BackupModal({ canEdit, busy, onClose, onExport, onImport }) {
 
 function CharacterDetail({character, onClose, ...props}) {
   return <Modal title={character.name||'Досье персонажа'} onClose={onClose} wide className="dossier-modal">
-    <Dossier key={character.id} c={character} relationLabel={relationLabelForCharacter} scales={RELATIONSHIP_SCALES} {...props}/>
+    <Dossier key={character.id} c={character} relationLabel={relationLabel} {...props}/>
   </Modal>;
 }
 function StoryReader({story, canEdit, onEdit, onClose, ...context}) {
