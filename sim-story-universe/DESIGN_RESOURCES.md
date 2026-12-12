@@ -210,3 +210,10 @@
 - [Codrops Cloth Posters](https://tympanus.net/codrops/2026/11/17/cloth-posters-webgpu/) — закрепление ткани и затухание движения. В комнате применены CSS и короткая анимация маятника.
 - [Motion Patterns](https://github.com/rujilabs/motion-patterns) — варианты взаимодействия с клавиатуры и при ограничении движения.
 - [MDN Pointer Capture](https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture) — перетаскивание игрушки в пределах комнаты.
+
+### Тактильные взаимодействия архива
+
+- [React Bits Magnet](https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/content/Animations/Magnet/Magnet.jsx) и [Sticker Peel](https://reactbits.dev/animations/sticker-peel) — зона близости и край аппликации. Собственный код. Лицензия на перенос исходников здесь не подтверждена.
+- [Codrops Hub](https://tympanus.net/codrops/hub/) и Cloth Posters — закреплённая точка и запаздывание свободного края. Для миниатюр достаточно CSS, WebGPU не используется.
+- [GSAP Vault](https://gsapvault.com/categories/gsap-image-galleries) — стопки и переходы фотографий. Применён принцип веера без GSAP и без заимствования кода демонстраций.
+- [Motion Patterns](https://motion.rujilabs.com/) — раздельные состояния с движением и без него. [Лицензия](https://raw.githubusercontent.com/rujilabs/motion-patterns/main/LICENSE) MIT с исключениями для материалов. [Animorio](https://animorio.com/en/license/) регулирует распространение исходников отдельно. Примеры используются только как референсы.

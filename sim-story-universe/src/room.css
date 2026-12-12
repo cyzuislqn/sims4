@@ -40,27 +40,9 @@
 .felt-thread.thread-star {left:56%;height:22%;width:5%}
 .felt-thread>span {display:block;position:absolute;inset:0;transform-origin:50% 0;pointer-events:none}
 .felt-thread>span::before {content:'';position:absolute;left:50%;height:100%;width:2px;background:repeating-linear-gradient(45deg,#a8805c 0 2px,#e6cca7 2px 4px)}
-.felt-thread img {position:absolute;left:15%;width:70%;top:89%;filter:drop-shadow(0 3px 2px #5d403127)}
-.page-header .felt-thread {display:inline-block;position:relative;vertical-align:top;left:auto;width:38px;height:24px}
-.page-header .felt-thread img {top:65%}
-html .btn[data-plush]:is(.btn-primary,.btn-soft,.btn-white),html .sj-end nav button,html .ds-book .ds-link,html .ds-page nav button {
-  position:relative;isolation:isolate;background:transparent!important;box-shadow:none!important;border-color:transparent!important;outline:none;
-  --pad:#fff4e1;--edge-color:#b59179;color:#593c34!important;
-}
-html .btn.btn-primary[data-plush],html .ds-page nav button[aria-selected=true]{--pad:#a25460;--edge-color:#f5ceca;color:#fffaf0!important}
-html .btn.btn-primary[data-plush=sage] {--pad:#d6e2c5;--edge-color:#839675;color:#37462d!important}
-html .sj-end nav button {--pad:#dfeaf1}
-html .ds-book .ds-link {--pad:#efe7f1}
-html :is(.btn[data-plush]:is(.btn-primary,.btn-soft,.btn-white),.sj-end nav button,.ds-book .ds-link,.ds-page nav button)::before {
-  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--linen),var(--pad);border-radius:inherit;
-  outline:1px dashed var(--edge-color);outline-offset:-4px;box-shadow:inset 0 3px 4px #fff8,inset 0 -4px 5px #693d2725,0 3px 0 #af88795e,0 5px 8px #69422c29;
-  transition:transform .42s cubic-bezier(.2,1.65,.32,1),box-shadow .25s;
-}
-html :is(.btn[data-plush]:is(.btn-primary,.btn-soft,.btn-white),.sj-end nav button,.ds-book .ds-link,.ds-page nav button):active:not(:disabled)::before {transform:translateY(2px) scale(1.025,.92);box-shadow:inset 0 3px 6px #603c3544;transition-duration:.08s}
-html .btn[data-plush]:focus-visible {outline:2px solid #77394c!important;outline-offset:3px}
 @media (prefers-reduced-motion:no-preference) {
  .felt-thread>span {animation:room-swing var(--period) ease-in-out infinite alternate}
- .thread-star>span {animation-delay:-2.3s}
+ .thread-star>span,.felt-garland .felt-thread+ .felt-thread>span {animation-delay:-2.3s}
  .room-window img+img {animation:room-flit 6s ease-in-out infinite alternate}
  .room-stage>button:is(:hover,:focus-visible)>img:first-child {transform:translateY(-3%) scale(1.04)}
  .room-link:is(.room-letter,.room-notes,.room-books):hover>img:first-child {transform:perspective(460px) rotateY(-12deg) translateY(-4%)}
@@ -90,7 +72,7 @@ html .btn[data-plush]:focus-visible {outline:2px solid #77394c!important;outline
 }
 
 @media(prefers-reduced-motion:reduce){
- .felt-room *,.btn[data-plush]::before,.ds-page nav button::before,.sj-end nav button::before,.ds-book .ds-link::before {transition:none!important;animation:none!important}
+ .felt-room * {transition:none!important;animation:none!important}
 }
 @container(max-width:370px){
  .room-controls button span {display:none}

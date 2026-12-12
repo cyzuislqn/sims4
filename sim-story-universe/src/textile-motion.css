@@ -1,0 +1,131 @@
+/* A common compressible skin. Only the backing moves, never the label. */
+html body button:is(.btn[data-plush]:is(.btn-primary,.btn-soft,.btn-white),
+ .sj-end nav button,.sj-resume,.ds-book .ds-link,.ds-page nav button,
+ .chapter-carousel-controls button,.album-viewer-tools button,.filter-chip,.character-role-tab,.room-controls button) {
+  --pad:#fff1dc;
+  --seam:#ad8062;
+  --ink:#57382e;
+  --spring:linear(0,.15 6%,.53 14%,.86 22%,1.04 30%,1.085 38%,1.045 49%,.992 65%,1);
+  position:relative;
+  isolation:isolate;
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  color:var(--ink)!important;
+  text-shadow:none!important;
+  overflow:visible!important;
+  transform:none!important;
+  &:is(.btn-primary,[aria-selected=true],.is-on) {
+    --pad:#884050;--seam:#f4cfc5;--ink:#fffcf4;
+  }
+  &[data-plush=sage] {--pad:#d6e2c5;--seam:#758966;--ink:#31452b}
+  &:is(.sj-end nav button,.chapter-carousel-controls button,.album-viewer-tools button,.sj-resume) {--pad:#dcebf3;--seam:#829cae}
+  &:is(.ds-link,.room-controls button:not(.btn)) {--pad:#eee3f2;--seam:#a78cab}
+  &::before {
+    content:''!important;
+    display:block!important;
+    position:absolute;
+    inset:0;
+    width:auto;height:auto;
+    pointer-events:none;z-index:-1;
+    background:linear-gradient(#fff2,transparent 55%,#5f2e1717),url('./assets/carded-wool.jpg') center/225px,var(--pad)!important;
+    background-blend-mode:normal,soft-light;
+    border-radius:inherit;
+    outline:1px dashed var(--seam);
+    outline-offset:-4px;
+    box-shadow:inset 0 4px 5px #fff8,inset 0 -5px 6px #693d2730,0 3px 0 #af88795e,0 5px 8px #69422c29;
+    transition:transform .49s var(--spring),box-shadow .24s;
+  }
+  &:focus-visible {outline:2px solid #77394c!important;outline-offset:3px}
+  @media (hover:hover) {
+    &:enabled:hover::before {transform:translateY(-1.5px);box-shadow:inset 0 4px 5px #fff8,inset 0 -5px 6px #693d2730,0 4px 0 #af88795e,0 7px 10px #69422c30}
+  }
+  &:enabled:active::before {
+    transform:translateY(2px) scale(1.026,.916);
+    box-shadow:inset 0 4px 7px #603c3544,inset 0 -2px 3px #fff5;
+    transition-duration:75ms;
+  }
+  @media (prefers-reduced-motion:reduce) {
+    &::before {transition:none!important;transform:none!important}
+  }
+}
+html .ds-book button.ds-link {padding:8px 13px;border-radius:14px}
+html .room-controls button:not(.btn) {border-radius:13px}
+html .felt-thread {pointer-events:none}
+.felt-thread[data-away]>span {animation-play-state:paused}
+.felt-thread>span::after {content:'';position:absolute;left:calc(50% - 1px);top:0;width:4px;height:4px;border-radius:50%;background:#a48469;box-shadow:0 1px 2px #77472855}
+.felt-thread i {
+  display:block;position:absolute;left:10%;width:80%;aspect-ratio:1;
+  top:100%;translate:0 -17%;
+  background:url('./assets/charms.webp') var(--tile)/300% 300% no-repeat;
+  filter:drop-shadow(1px 3px 2px #693d2738);
+}
+.thread-moon i {translate:11% -15%}
+.thread-cloud i {translate:0 -24%}
+.thread-bow i {translate:0 -32%}
+.felt-garland {display:inline-flex;vertical-align:middle;align-items:flex-start;height:52px;margin-inline:6px;pointer-events:none}
+.felt-garland .felt-thread {display:block;position:relative;left:auto;top:0;width:46px;height:14px}
+.felt-garland .felt-thread+.felt-thread {width:39px;height:26px}
+@media(max-width:740px){
+ .felt-garland .felt-thread+.felt-thread {display:none}
+ .felt-garland {height:37px;margin:0}
+ .felt-garland .felt-thread {width:32px;height:11px}
+}
+html .relation-connector:has(svg) {border:0;flex-basis:42px}
+.relation-connector svg {width:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-dasharray:3 4;stroke-linecap:round}
+.photo-fan {position:absolute;inset:0;display:grid;place-items:center;background:var(--linen),#eadbc9}
+.photo-fan img {position:absolute;width:58%;height:78%;object-fit:cover;border:5px solid #fff9ee;box-shadow:0 3px 8px #57342155;transform-origin:50% 90%}
+.photo-fan img:first-child {transform:rotate(-8deg) translateX(-8%)}
+.photo-fan img:nth-child(2):not(:last-child) {transform:rotate(8deg) translateX(8%)}
+.photo-fan img:last-child {transform:rotate(-1deg)}
+.felt-slip,.felt-bookmark,.ds-letter .ds-art-letter::before {
+  content:'';pointer-events:none;position:absolute;left:13%;width:74%;height:55%;top:7%;
+  background:var(--linen),#fff6dc;box-shadow:0 2px 3px #7f594633;
+  border-radius:5%;outline:1px dashed #ca9f8b;outline-offset:-3px;z-index:-1;
+}
+.room-letter,.room-books,.ds-art-letter {isolation:isolate}
+.ds-art-letter {position:relative}
+.ds-letter .ds-art-letter::before {z-index:0;clip-path:inset(0 0 100% 0)}
+.ds-letter[open] .ds-art-letter::before {transform:translateY(-44%);clip-path:inset(0 0 28% 0)}
+.felt-bookmark {width:8%;height:22%;left:28%;top:72%;background:var(--linen),#cc8884;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+@media(prefers-reduced-motion:no-preference) {
+ html:not(.still-felt) {
+  & .ds-page header:is(:hover,:focus-within)::after {transform-origin:50% 30%;animation:ribbon-tip .84s ease-out}
+  & .ds-portrait:hover .ds-corner-sprig {transform-origin:50% 90%;animation:flower-bend .94s ease-out}
+  & .toast-success svg:first-child path {stroke-dasharray:32;animation:mark-saved .52s ease-out}
+  & .photo-fan img,& .felt-slip,& .felt-bookmark,& .ds-art-letter::before,& .ds-applique {
+    transition:transform .48s cubic-bezier(.2,.82,.22,1.14),clip-path .4s;
+  }
+  & .moment-card-cover:is(:hover,:focus,:active) .photo-fan {
+    & img:first-child {transform:translateX(-34%) rotate(-14deg) scale(.86)}
+    & img:nth-child(2):not(:last-child) {transform:translateX(34%) rotate(14deg) scale(.86)}
+    & img:last-child {transform:translateY(-6%) scale(.91)}
+  }
+  & .room-letter:is(:hover,:focus-visible) .felt-slip {transform:translateY(-64%) rotate(-6deg)}
+  & .room-books:is(:hover,:focus-visible) .felt-bookmark {transform:translateY(48%) rotate(7deg)}
+  & .ds-letter[open]>div {animation:pull-note .43s ease-out}
+  & .sj:not([data-quiet=true]) .sj-cover {animation:page-unfold .46s ease-out;transform-origin:left center}
+  & .favorite-toggle input:checked+.fake-check svg,& .filter-chip.is-on svg {animation:heart-lift .48s ease-out}
+  & .ds-note:hover .ds-applique {transform:perspective(130px) rotateY(-26deg) rotate(-8deg) translateY(-2px);filter:drop-shadow(4px 4px 2px #95674444)}
+  & .album-viewer[open]>img {animation:print-reveal .38s ease-out}
+  & .relation-connector svg {animation:thread-draw .88s ease-out}
+  @supports (animation-timeline:view()) {
+    & .relation-connector svg {animation-timeline:view();animation-range:entry 0% cover 24%;animation-fill-mode:both}
+  }
+ }
+}
+@keyframes thread-draw {from{clip-path:inset(0 100% 0 0);stroke-dashoffset:28}to{clip-path:inset(0);stroke-dashoffset:0}}
+@keyframes print-reveal {from{clip-path:inset(0 0 75% round 8px);rotate:-1deg}to{clip-path:inset(0 round 8px);rotate:0deg}}
+@keyframes heart-lift {35%{transform:translateY(-5px) rotate(-14deg)}65%{transform:translateY(1px) scale(1.08,.88)}}
+@keyframes pull-note {from{transform:translateY(14px) rotate(-1deg);clip-path:inset(0 0 80%)}to{transform:none;clip-path:inset(0)}}
+@keyframes page-unfold {from{transform:perspective(1100px) rotateY(-9deg);clip-path:inset(0 14% 0 0 round 18px)}to{transform:perspective(1100px) rotateY(0deg);clip-path:inset(0 round 18px)}}
+@keyframes mark-saved {from{stroke-dashoffset:32}to{stroke-dashoffset:0}}
+@keyframes ribbon-tip {25%{transform:skewX(8deg) rotate(4deg)}54%{transform:skewX(-4deg) rotate(-2deg)}76%{transform:skewX(2deg)}}
+@keyframes flower-bend {30%{rotate:-13deg}55%{rotate:6deg}80%{rotate:-2deg}}
+@media(max-width:480px){
+ html body button.character-role-tab {padding-inline:7px!important;font-size:clamp(10px,2.7vw,12px)!important}
+}
+html .page-header h1:has(.felt-garland)::after {content:none!important}
+html .ds-page nav button {border-radius:14px!important}
+html .felt-room .room-stage .room-letter .felt-slip {top:14%}
+html .felt-room .room-stage .room-books .felt-bookmark {top:74%}

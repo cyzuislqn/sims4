@@ -71,7 +71,7 @@ export default function StoryJournal({story,stories=[],chapters=[],characters=[]
  <details><summary>Настройки чтения</summary><div><label>Размер текста <select value={prefs.size||18} onChange={e=>change('size',+e.target.value)}>{[16,18,20,22].map(n=><option key={n}>{n}</option>)}</select></label>
  <label>Ширина строки <select value={prefs.width||72} onChange={e=>change('width',+e.target.value)}>{[60,72,80].map(n=><option key={n}>{n}</option>)}</select></label>
  <label><input type="checkbox" checked={!!prefs.quiet} onChange={e=>change('quiet',e.target.checked)}/> Минимум декора</label></div></details></div>
- <header className="sj-cover">
+ <header key={story.id} className="sj-cover">
  {cover&&<div className="sj-print"><AlbumPhoto photos={[{url:cover,caption:story.title}]} index={0} alt={story.title||'Обложка главы'}/></div>}
  <div className="sj-title">{(chapter||index>=0)&&<small>{[chapter?.title,index>=0&&('Глава '+(index+1))].filter(Boolean).join(' · ')}</small>}
  <h1>{story.title}</h1>{story.subtitle&&<p>{story.subtitle}</p>}

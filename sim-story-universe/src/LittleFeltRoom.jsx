@@ -1,48 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Plus, Tags } from 'lucide-react';
 import FeltMascot from './FeltMascot.jsx';
-import star from './assets/moment-star.webp';
+import Pendant from './FeltHangingDecoration.jsx';
 import camera from './assets/appliques/hobby.webp';
 import letter from './assets/appliques/letter.webp';
 import butterfly from './assets/meadow/amber.webp';
 
 const assets = import.meta.glob('./assets/room/*.webp', {eager:true, import:'default'});
 const art = key => assets['./assets/room/'+key+'.webp'];
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-export function Pendant({shape='heart', weight=1}) {
-  const thread = useRef(null);
-  useEffect(()=>{
-    const node=thread.current;
-    let angle=0, speed=0, frame=0, last=0;
-    function tick(time){
-      const dt=Math.min(.03,(time-last)/1000);
-      last=time;
-      speed+=(-68*angle/weight-5*speed)*dt;
-      angle+=speed*dt;
-      node.style.rotate=angle+'deg';
-      if(Math.abs(speed)+Math.abs(angle)>.08) frame=requestAnimationFrame(tick);
-      else stop();
-    }
-    function stop(){
-      cancelAnimationFrame(frame);
-      frame=speed=angle=0;
-      node.style.rotate='';
-    }
-    function impulse(e){
-      if(frame||reduced()||node.closest('[data-still=true],.still-felt'))return;
-      speed=(e.clientX<node.getBoundingClientRect().left+node.offsetWidth/2?1:-1)*100/weight;
-      last=performance.now();
-      frame=requestAnimationFrame(tick);
-    }
-    node.addEventListener('pointerenter',impulse);
-    return ()=>{stop();node.removeEventListener('pointerenter',impulse)};
-  },[weight]);
-  return <span aria-hidden="true" ref={thread} className={'felt-thread thread-'+shape} style={{'--period':(3.4*weight)+'s'}}>
-    <span><img draggable="false" alt="" src={shape==='heart'?art('heart'):star}/></span>
-  </span>;
-}
-
 function Bone({onPlay}) {
   const start=useRef(null);
   function release(e){
@@ -93,6 +58,8 @@ export default function LittleFeltRoom({setSection,createCharacter,Button}){
       <Pendant/><Pendant shape="star" weight={1.35}/>
       {destinations.map(([key,label,id,src])=><button type="button" key={key} className={'room-link room-'+key} aria-label={label} onClick={()=>setSection(id)}>
         <img draggable="false" alt="" src={src||art(key)}/>
+        {key==='letter'&&<i className="felt-slip" aria-hidden="true"/>}
+        {key==='books'&&<i className="felt-bookmark" aria-hidden="true"/>}
         <span><img src={art('label-'+key)} alt="" draggable="false"/></span>
       </button>)}
       <button type="button" className="room-lamp" aria-label="Свет в комнате" aria-pressed={light} onClick={()=>setLight(!light)}><img alt="" src={art('lamp')}/></button>
@@ -102,7 +69,7 @@ export default function LittleFeltRoom({setSection,createCharacter,Button}){
     <div className="room-controls">
       <button type="button" aria-label="Подписи предметов" aria-pressed={labels} onClick={()=>setLabels(!labels)}><Tags size={16}/><span>Подписи</span></button>
       <button type="button" aria-label={paused?'Включить движение':'Приостановить движение'} title={paused?'Включить движение':'Приостановить движение'} onClick={()=>setPaused(!paused)}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>
-      <Button icon={Plus} onClick={createCharacter}>Создать персонажа</Button>
+      {createCharacter && <Button icon={Plus} onClick={createCharacter}>Создать персонажа</Button>}
     </div>
   </section>;
 }
