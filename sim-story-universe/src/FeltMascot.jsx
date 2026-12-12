@@ -2,12 +2,13 @@ import React, { useEffect, useRef } from 'react';
 import puppy from './assets/felt-puppy.webp';
 import './felt-mascot.css';
 
-export default function FeltMascot() {
+export default function FeltMascot({paused=false,jumpRef}) {
   const button = useRef(null);
   const surface = useRef(null);
   const jump = useRef(null);
 
   useEffect(() => {
+    if(paused)return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const element = surface.current;
     const axes = Array.from({ length: 3 }, () => ({ value: 0, speed: 0, target: 0 }));
@@ -64,6 +65,7 @@ export default function FeltMascot() {
       axes[2].speed = -240;
       start();
     };
+    if(jumpRef)jumpRef.current=jump.current;
     window.addEventListener('pointermove', follow, { passive: true });
     document.documentElement.addEventListener('pointerleave', center);
     window.addEventListener('blur', center);
@@ -76,10 +78,11 @@ export default function FeltMascot() {
       window.removeEventListener('blur', center);
       document.removeEventListener('visibilitychange', reset);
       preference.removeEventListener('change', reset);
+      if(jumpRef)jumpRef.current=null;
       jump.current = null;
       reset();
     };
-  }, []);
+  }, [paused,jumpRef]);
 
   return <button ref={button} className="felt-mascot" type="button"
     aria-label="Подпрыгнуть с фетровым щенком" onClick={() => jump.current?.()}>

@@ -203,3 +203,10 @@
 - Семейное древо: текущая реализация в приоритете, React Flow/ELK только при необходимости.
 - Галерея: существующая реализация в приоритете, React Photo Album/Embla/Lightbox при необходимости.
 - 3D-мир: отдельный лениво загружаемый компонент, Three.js/R3F при совместимости.
+
+## Механики Little Felt Room
+
+- [Animorio Scrapbook](https://animorio.com/en/animations/scrapbook-portfolio/) — подъём отпечатка и отгиб ленты.
+- [Codrops Cloth Posters](https://tympanus.net/codrops/2026/11/17/cloth-posters-webgpu/) — закрепление ткани и затухание движения. В комнате применены CSS и короткая анимация маятника.
+- [Motion Patterns](https://github.com/rujilabs/motion-patterns) — варианты взаимодействия с клавиатуры и при ограничении движения.
+- [MDN Pointer Capture](https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture) — перетаскивание игрушки в пределах комнаты.

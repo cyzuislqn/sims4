@@ -17,3 +17,5 @@ createRoot(document.getElementById('root')).render(
 );
 
 initEnhancements();import './moment-album.css';
+
+import './room.css';

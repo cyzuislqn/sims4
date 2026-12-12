@@ -16,7 +16,7 @@ import { isSupabaseConfigured, supabase } from './supabase.js';
 import FeltMeadow from './meadow/FeltMeadow.jsx';
 import AlbumPhoto from './AlbumPhoto.jsx';
 import { usePanelFocus } from './usePanelFocus.js';
-import FeltMascot from './FeltMascot.jsx';
+import LittleFeltRoom, { Pendant } from './LittleFeltRoom.jsx';
 import ChapterCarousel from './ChapterCarousel.jsx';
 import { LIFE_FIRSTS, readLifeFirst, hasLifeFirst } from './characterMilestones.js';
 
@@ -142,7 +142,7 @@ function IconButton({ children, onClick, title, className = '', variant = 'ghost
   return <button type={type} title={title} aria-label={title} disabled={disabled} className={`icon-button ${variant} ${className}`} onClick={onClick}>{children}</button>;
 }
 function Button({ children, onClick, icon: Icon, variant = 'primary', type = 'button', disabled = false, className = '' }) {
-  return <button type={type} disabled={disabled} className={`btn btn-${variant} ${className}`} onClick={onClick}>{Icon && <Icon size={16} strokeWidth={1.8} />}{children}</button>;
+  return <button type={type} disabled={disabled} data-plush={type==="submit"?"sage":variant} className={`btn btn-${variant} ${className}`} onClick={onClick}>{Icon && <Icon size={16} strokeWidth={1.8} />}{children}</button>;
 }
 function TagPill({ children, tone = 'pink', onClick }) {
   if (!children) return null;
@@ -643,7 +643,7 @@ setData(prev => ({
 }
 
 function PageHeader({ kicker, title, description, action, actionLabel, actionIcon: ActionIcon = Plus, icon: Icon = Sparkles, children }) {
-  return <div className="page-header"><div className="page-header-copy"><div className="eyebrow"><Icon size={14} /> {kicker}</div><h1><TextileHeading>{title}</TextileHeading> <span className="heading-star" aria-hidden="true">✧</span></h1>{description && <p>{description}</p>}{children}</div>{action && <Button icon={ActionIcon} onClick={action}>{actionLabel || 'Добавить'}</Button>}</div>;
+  return <div className="page-header"><div className="page-header-copy"><div className="eyebrow"><Icon size={14} /> {kicker}</div><h1><TextileHeading>{title}</TextileHeading> <Pendant shape="star" weight={1.18}/></h1>{description && <p>{description}</p>}{children}</div>{action && <Button icon={ActionIcon} onClick={action}>{actionLabel || 'Добавить'}</Button>}</div>;
 }
 function SectionTitle({ children, aside }) { return <div className="section-title"><h2>{children}</h2>{aside}</div>; }
 
@@ -651,11 +651,7 @@ function HomePage({ data, characters, stories, ideas, setSection, openStory, ope
   const favorites = characters.filter(c => c.is_favorite).slice(0, 3);
   const recentStories = [...stories].sort((a,b) => new Date(b.created_at || 0)-new Date(a.created_at || 0)).slice(0, 3);
   return <div className="page-content home-page">
-    <section className="hero-card">
-      <div className="hero-background-shapes"><span className="hero-orb orb-one"/><span className="hero-orb orb-two"/><span className="hero-line line-one"/><span className="hero-line line-two"/></div>
-      <div className="hero-copy"><h1>Каждая жизнь —<br /><em>целая вселенная.</em></h1><p>Собирай судьбы, береги воспоминания и пиши историю, которая будет жить поколениями.</p><div className="hero-buttons"><Button icon={BookOpen} onClick={() => setSection('stories')}>Читать истории</Button><Button variant="white" icon={Plus} onClick={createCharacter}>Создать персонажа</Button></div></div>
-      <div className="album-cover-art"><FeltMascot /></div>
-    </section>
+    <LittleFeltRoom characters={characters} setSection={setSection} openCharacter={openCharacter} createCharacter={createCharacter} Button={Button}/>
     <div className="stats-row">
       <div className="stat-card"><span className="stat-icon stat-pink"><Users size={19}/></span><div><strong>{characters.length.toString().padStart(2,'0')}</strong><small>персонажа</small></div><span className="stat-spark">✧</span></div>
       <div className="stat-card"><span className="stat-icon stat-lilac"><BookOpen size={19}/></span><div><strong>{stories.length.toString().padStart(2,'0')}</strong><small>глав в архиве</small></div><span className="stat-spark">✧</span></div>
