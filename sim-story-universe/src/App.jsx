@@ -651,7 +651,7 @@ function HomePage({ data, characters, stories, ideas, setSection, openStory, ope
   const favorites = characters.filter(c => c.is_favorite).slice(0, 3);
   const recentStories = [...stories].sort((a,b) => new Date(b.created_at || 0)-new Date(a.created_at || 0)).slice(0, 3);
   return <div className="page-content home-page">
-    <LittleFeltRoom characters={characters} setSection={setSection} openCharacter={openCharacter} createCharacter={createCharacter} Button={Button}/>
+    <LittleFeltRoom setSection={setSection} createCharacter={createCharacter} Button={Button}/>
     <div className="stats-row">
       <div className="stat-card"><span className="stat-icon stat-pink"><Users size={19}/></span><div><strong>{characters.length.toString().padStart(2,'0')}</strong><small>персонажа</small></div><span className="stat-spark">✧</span></div>
       <div className="stat-card"><span className="stat-icon stat-lilac"><BookOpen size={19}/></span><div><strong>{stories.length.toString().padStart(2,'0')}</strong><small>глав в архиве</small></div><span className="stat-spark">✧</span></div>

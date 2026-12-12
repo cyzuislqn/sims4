@@ -70,14 +70,13 @@ const destinations=[
   ['books','Истории','stories'],['tree','Древо семьи','tree'],['album','Персонажи','characters'],
   ['letter','Отношения','relationships',letter],['camera','Моменты','moments',camera],['notes','Идеи','ideas']
 ];
-export default function LittleFeltRoom({characters,setSection,openCharacter,createCharacter,Button}){
+export default function LittleFeltRoom({setSection,createCharacter,Button}){
   const scene=useRef(null);
   const puppy=useRef(null);
   const [light,setLight]=useState(true);
   const [labels,setLabels]=useState(()=>matchMedia('(hover:none)').matches||window.innerWidth<750);
   const [paused,setPaused]=useState(()=>{try{return localStorage.getItem('ssu-room-still')==='true'}catch{return false}});
   const [visible,setVisible]=useState(true);
-  const portraits=characters.filter(c=>c.portrait_url).sort((a,b)=>Number(!!b.is_favorite)-Number(!!a.is_favorite)).slice(0,7);
   useEffect(()=>{
     const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));
     observer.observe(scene.current);
@@ -94,12 +93,8 @@ export default function LittleFeltRoom({characters,setSection,openCharacter,crea
       <Pendant/><Pendant shape="star" weight={1.35}/>
       {destinations.map(([key,label,id,src])=><button type="button" key={key} className={'room-link room-'+key} aria-label={label} onClick={()=>setSection(id)}>
         <img draggable="false" alt="" src={src||art(key)}/>
-        {key==='tree'&&portraits.slice(2).map(c=><img key={c.id} alt="" className="tree-portrait" src={c.portrait_url}/>)}
-        <span>{label}</span>
+        <span><img src={art('label-'+key)} alt="" draggable="false"/></span>
       </button>)}
-      <div className="room-prints">{portraits.slice(0,2).map(c=><button type="button" key={c.id} aria-label={'Досье · '+c.name} title={c.name} onClick={()=>openCharacter(c)}>
-        <img src={c.portrait_url} alt=""/>
-      </button>)}</div>
       <button type="button" className="room-lamp" aria-label="Свет в комнате" aria-pressed={light} onClick={()=>setLight(!light)}><img alt="" src={art('lamp')}/></button>
       <div className="room-dog"><img alt="" src={art('bed')}/><FeltMascot paused={still} jumpRef={puppy}/></div>
       <Bone onPlay={()=>puppy.current?.()}/>

@@ -2,7 +2,7 @@
 .room-stage {aspect-ratio:3;position:relative;background:url('./assets/room/room.webp') center/100% 100% no-repeat}
 .room-stage::before {content:'';position:absolute;inset:0;background:linear-gradient(100deg,#744e6430,#79566c42);opacity:0;pointer-events:none;transition:opacity .45s}
 .felt-room[data-light=false] .room-stage::before {opacity:1}
-.room-stage button,.room-stage .room-window,.room-stage .room-dog,.room-prints {position:absolute;padding:0;border:0;background:none;cursor:pointer;line-height:1;touch-action:manipulation}
+.room-stage button,.room-stage .room-window,.room-stage .room-dog {position:absolute;padding:0;border:0;background:none;cursor:pointer;line-height:1;touch-action:manipulation}
 .room-stage img {display:block;width:100%;height:auto;user-select:none;pointer-events:none}
 .room-stage>button>img:first-child,.room-window,.room-dog {filter:drop-shadow(1px 4px 3px #643c253b)}
 .room-stage>button>img:first-child {transition:transform .32s cubic-bezier(.22,.8,.32,1.35)}
@@ -10,16 +10,7 @@
 .room-window img+img {position:absolute;top:17%;left:45%;width:14%}
 .room-books {width:18%;left:4%;bottom:15%}
 .room-tree {width:10%;left:36%;top:5%}
-.room-stage .tree-portrait {position:absolute;width:13%;height:11%;object-fit:cover;border-radius:19%;left:43.5%;top:26%}
-.room-stage .tree-portrait:nth-child(3){left:22%;top:42%}
-.room-stage .tree-portrait:nth-child(4){left:65%;top:42%}
-.room-stage .tree-portrait:nth-child(5){left:23%;top:63%}
-.room-stage .tree-portrait:nth-child(6){left:62%;top:63%}
-.room-album,.room-prints {left:42%;width:16%;bottom:36%;aspect-ratio:1.415}
-.room-prints {pointer-events:none;transform:rotate(-13deg)}
-.room-prints button {pointer-events:auto;top:22%;left:11%;width:32%;height:56%;background:#fffaed;padding:2%;box-shadow:0 2px 3px #512d2538;transition:transform .3s}
-.room-prints button+button {left:56%;rotate:3deg}
-.room-prints button img {width:100%;height:100%;object-fit:cover}
+.room-album {left:42%;width:16%;bottom:36%;aspect-ratio:1.415}
 .room-letter {width:7%;left:48%;top:4%;rotate:6deg}
 .room-camera {left:28%;bottom:46%;width:8%}
 .room-notes {width:9%;left:60%;bottom:39%;rotate:8deg}
@@ -32,8 +23,13 @@
 .room-dog .felt-mascot img {width:118%;position:absolute}
 .room-stage .room-bone {width:7%;bottom:4%;left:70%;rotate:-18deg;touch-action:pan-y;cursor:grab;transition:translate .5s cubic-bezier(.24,1.55,.4,1)}
 .room-bone:active {cursor:grabbing;transition:none}
-.room-link span {position:absolute;top:100%;left:50%;translate:-50% -8%;background:var(--linen),#fff6e6;color:#5a3d32;white-space:nowrap;font:600 clamp(11px,1.2cqw,14px)/1.2 Montserrat,sans-serif;padding:5px 9px;border-radius:7px;border:1px dashed #b3947b;box-shadow:0 2px 5px #64402536;opacity:0;pointer-events:none;transition:opacity .18s}
-.room-link:is(:hover,:focus-visible),.room-prints button:hover {z-index:4}
+.room-link span {
+  position:absolute;top:100%;left:50%;translate:-50% -8%;
+  height:clamp(23px,3cqw,38px);
+  filter:drop-shadow(0 2px 2px #673c2538);
+  opacity:0;pointer-events:none;transition:opacity .18s}
+.room-stage .room-link span img {height:100%;width:auto;max-width:none}
+.room-link:is(:hover,:focus-visible) {z-index:4}
 .room-link:is(:hover,:focus-visible) span,[data-labels=true] .room-link span {opacity:1}
 .room-stage :focus-visible,.room-controls button:focus-visible {outline:3px solid #753752!important;outline-offset:3px}
 .room-controls {display:flex;align-items:center;gap:8px;padding:10px 18px 13px;border-top:1px dashed #c3a589}
@@ -67,7 +63,6 @@ html .btn[data-plush]:focus-visible {outline:2px solid #77394c!important;outline
  .thread-star>span {animation-delay:-2.3s}
  .room-window img+img {animation:room-flit 6s ease-in-out infinite alternate}
  .room-stage>button:is(:hover,:focus-visible)>img:first-child {transform:translateY(-3%) scale(1.04)}
- .room-stage .room-prints button:is(:hover,:focus-visible){transform:translateY(-9%) scale(1.22) rotate(5deg)}
  .room-link:is(.room-letter,.room-notes,.room-books):hover>img:first-child {transform:perspective(460px) rotateY(-12deg) translateY(-4%)}
  .room-stage {animation:room-arrive .42s ease-out}
 }
@@ -79,7 +74,7 @@ html .btn[data-plush]:focus-visible {outline:2px solid #77394c!important;outline
  .room-stage {aspect-ratio:1.6;background-size:145% 100%}
  .room-books {left:1%;width:23%;bottom:27%}
  .room-tree {left:25%;width:17%;top:3%}
- .room-album,.room-prints {left:36%;width:26%;bottom:35%}
+ .room-album {left:36%;width:26%;bottom:35%}
  .room-stage .room-window {left:76%;width:22%}
  .room-letter {width:13%;left:48%;top:6%}
  .room-dog {width:29%;left:70%;bottom:10%}
@@ -89,7 +84,6 @@ html .btn[data-plush]:focus-visible {outline:2px solid #77394c!important;outline
  .room-stage .room-bone {width:11%;left:57%}
  .felt-thread.thread-star {left:64%}
  .felt-thread.thread-heart {left:18%}
- .room-link span {font-size:10px;padding:3px 5px}
  .room-camera span,.room-notes span {top:83%}
  .room-controls {padding:8px;gap:4px;flex-wrap:wrap}
  .room-controls button:not(.btn),.room-controls .btn {font-size:12px;padding:7px;min-height:38px}
@@ -105,10 +99,7 @@ html .btn[data-plush]:focus-visible {outline:2px solid #77394c!important;outline
 .room-link.room-tree span {left:15%;top:83%}
 .room-link.room-letter span {top:87%;rotate:-6deg}
 .room-link.room-notes span {rotate:-8deg}
-.room-prints button::after {content:'';position:absolute;top:-5%;left:18%;width:64%;height:13%;background:repeating-linear-gradient(90deg,#fbd7ccbc 0 4px,#f6bdbaac 4px 8px);rotate:4deg;transform-origin:left}
 @media(prefers-reduced-motion:no-preference) {
- .room-prints button::after {transition:transform .28s}
- .room-prints button:hover::after {transform:perspective(70px) rotateY(-32deg)}
  .room-window>img:first-child {transform-origin:center top;animation:room-fabric 7s ease-in-out infinite alternate}
  @keyframes room-fabric {to{transform:skewX(.8deg)}}
 }
@@ -118,14 +109,29 @@ html .btn[data-plush]:focus-visible {outline:2px solid #77394c!important;outline
  .room-link.room-books span {top:77%;left:46%}
  .room-link.room-notes span {left:65%}
  .room-link.room-camera span {left:54%}
- .room-link span {z-index:2}
+ .room-link span {z-index:2;height:clamp(18px,5.6cqw,24px)}
  .room-stage .room-camera {bottom:7%}
  .room-stage .room-notes {bottom:7%;left:26%}
 }
 .felt-room[data-still=true] .room-stage {animation:none}
 .felt-room[data-labels=true] .room-link {z-index:1}
-.felt-room[data-labels=true] .room-prints {z-index:2}
 .felt-room[data-labels=true] .room-tree {z-index:3}
 @container(min-width:701px) and (max-width:950px){
  .room-link.room-tree span {left:32%;top:75%}
+}
+.room-stage .room-link span {height:clamp(19px,2.4cqw,32px)}
+.room-stage .room-link span img {width:clamp(88px,12cqw,155px)}
+.room-stage .room-notes span img {width:clamp(62px,8cqw,104px)}
+.room-stage .room-letter span {left:75%}
+.room-stage .room-notes span {left:63%}
+.room-stage .room-tree span {left:27%}
+@container(max-width:700px){
+ .room-stage .room-link span {height:clamp(17px,5.2cqw,23px)}
+ .room-stage .room-link span img {width:min(27cqw,106px)}
+ .room-stage .room-notes span img {width:min(18cqw,75px)}
+ .room-stage .room-camera span {left:69%;translate:0 -8%;margin-left:-13.5cqw}
+ .room-stage .room-notes span {left:95%}
+ .room-stage .room-books span {left:57%}
+ .room-stage .room-tree span {left:34%}
+ .room-stage .room-letter span {left:84%;top:85%}
 }
